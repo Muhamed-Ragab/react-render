@@ -90,14 +90,8 @@ export function applyPatches(
   const ms = new MagicString(source);
 
   // Group insertions by offset so ordering is deterministic
-  const insertBefore = new Map<
-    number,
-    Array<Extract<SourcePatch, { kind: "insert-before" }>>
-  >();
-  const insertAfter = new Map<
-    number,
-    Array<Extract<SourcePatch, { kind: "insert-after" }>>
-  >();
+  const insertBefore = new Map<number, Array<Extract<SourcePatch, { kind: "insert-before" }>>>();
+  const insertAfter = new Map<number, Array<Extract<SourcePatch, { kind: "insert-after" }>>>();
 
   for (const patch of patches) {
     if (patch.kind === "insert-before") {

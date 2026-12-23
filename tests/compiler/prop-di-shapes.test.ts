@@ -87,9 +87,13 @@ export function plainUtility({ logger = inject(LoggerToken) }: { logger?: Logger
 
     expect(res.changed).toBe(true);
     // forwardRef preserves second ref parameter
-    expect(res.code).toContain("(__rl_props: { label: string; logger?: Logger }, ref: ForwardedRef<HTMLButtonElement>) =>");
+    expect(res.code).toContain(
+      "(__rl_props: { label: string; logger?: Logger }, ref: ForwardedRef<HTMLButtonElement>) =>",
+    );
     // memo preserves renamed destructured prop `logger: logSvc`
-    expect(res.code).toContain("logger: logSvc = __rl_resolve(__rl_container, LoggerToken, __rl_providerName)");
+    expect(res.code).toContain(
+      "logger: logSvc = __rl_resolve(__rl_container, LoggerToken, __rl_providerName)",
+    );
     // lowercase utility function is rejected with RL_DI_UNSUPPORTED_SHAPE
     expect(res.diagnostics.some((d) => d.code === "RL_DI_UNSUPPORTED_SHAPE")).toBe(true);
   });

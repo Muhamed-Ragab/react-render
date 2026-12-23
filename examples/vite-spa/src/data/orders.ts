@@ -11,7 +11,12 @@ export const INITIAL_ORDERS: Order[] = [
     total: brandAs<"Currency">(129.99),
     createdAt: brandAs<"ISODate">("2026-12-23T12:00:00.000Z"),
     items: [
-      { id: "i1", name: "Mechanical Keycap Set", quantity: 1, unitPrice: brandAs<"Currency">(89.0) },
+      {
+        id: "i1",
+        name: "Mechanical Keycap Set",
+        quantity: 1,
+        unitPrice: brandAs<"Currency">(89.0),
+      },
       { id: "i2", name: "USB-C Coiled Cable", quantity: 2, unitPrice: brandAs<"Currency">(31.965) },
     ],
   },
@@ -25,7 +30,12 @@ export const INITIAL_ORDERS: Order[] = [
     createdAt: brandAs<"ISODate">("2026-12-22T09:30:00.000Z"),
     items: [
       { id: "i3", name: "Ergonomic Desk Mat", quantity: 1, unitPrice: brandAs<"Currency">(60.0) },
-      { id: "i4", name: "Aluminum Monitor Stand", quantity: 1, unitPrice: brandAs<"Currency">(180.0) },
+      {
+        id: "i4",
+        name: "Aluminum Monitor Stand",
+        quantity: 1,
+        unitPrice: brandAs<"Currency">(180.0),
+      },
     ],
   },
   {
@@ -37,7 +47,12 @@ export const INITIAL_ORDERS: Order[] = [
     total: brandAs<"Currency">(74.5),
     createdAt: brandAs<"ISODate">("2026-12-20T17:45:00.000Z"),
     items: [
-      { id: "i5", name: "Acoustic Foam Panels (12pk)", quantity: 1, unitPrice: brandAs<"Currency">(74.5) },
+      {
+        id: "i5",
+        name: "Acoustic Foam Panels (12pk)",
+        quantity: 1,
+        unitPrice: brandAs<"Currency">(74.5),
+      },
     ],
   },
 ];

@@ -18,9 +18,7 @@ export interface CustomRulesPassContext {
 }
 
 function getTagName(node: JsxElement | JsxSelfClosingElement): string | null {
-  const tagNode = tsIs.isJsxSelfClosingElement(node)
-    ? node.tagName
-    : node.openingElement.tagName;
+  const tagNode = tsIs.isJsxSelfClosingElement(node) ? node.tagName : node.openingElement.tagName;
   if (tsIs.isIdentifier(tagNode)) return tagNode.text;
   return null;
 }
@@ -83,7 +81,10 @@ export async function runCustomRulesPass(
         if (match.symbol) {
           const sym = await resolveOriginSymbol(ctx.checker, inner);
           if (!sym || sym.name !== match.symbol) continue;
-          if (match.fromPackage && !(await isSymbolFromPackage(ctx.checker, sym, match.fromPackage))) {
+          if (
+            match.fromPackage &&
+            !(await isSymbolFromPackage(ctx.checker, sym, match.fromPackage))
+          ) {
             continue;
           }
         }
@@ -118,9 +119,7 @@ export async function runCustomRulesPass(
       for (const el of collected.jsxElements) {
         if (getTagName(el) !== match.jsxTag) continue;
         if (match.fromPackage) {
-          const tagNode = tsIs.isJsxSelfClosingElement(el)
-            ? el.tagName
-            : el.openingElement.tagName;
+          const tagNode = tsIs.isJsxSelfClosingElement(el) ? el.tagName : el.openingElement.tagName;
           const sym = await resolveOriginSymbol(ctx.checker, tagNode);
           if (!sym || !(await isSymbolFromPackage(ctx.checker, sym, match.fromPackage))) {
             continue;
@@ -144,9 +143,7 @@ export async function runCustomRulesPass(
       if (isSelfImportTarget(ctx.filePath, action.from)) continue;
       for (const el of collected.jsxElements) {
         if (getTagName(el) !== match.jsxTag) continue;
-        const openTag = tsIs.isJsxSelfClosingElement(el)
-          ? el.tagName
-          : el.openingElement.tagName;
+        const openTag = tsIs.isJsxSelfClosingElement(el) ? el.tagName : el.openingElement.tagName;
         if (match.fromPackage) {
           const sym = await resolveOriginSymbol(ctx.checker, openTag);
           if (!sym || !(await isSymbolFromPackage(ctx.checker, sym, match.fromPackage))) {

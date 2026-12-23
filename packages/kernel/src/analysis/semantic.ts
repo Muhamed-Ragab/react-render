@@ -28,10 +28,7 @@ const RENDER_BRAND_PROP_RE = /__@renderBrand@|\brenderBrand\b/;
  * Inspects a single non-nullable type for the `@render-layer/core` `unique symbol`
  * `renderBrand` property and extracts its string literal brand name.
  */
-async function extractBrandFromSingleType(
-  checker: Checker,
-  type: Type,
-): Promise<string | null> {
+async function extractBrandFromSingleType(checker: Checker, type: Type): Promise<string | null> {
   if (type.flags & (TypeFlags.Any | TypeFlags.Unknown | TypeFlags.Never)) {
     return null;
   }
@@ -49,7 +46,10 @@ async function extractBrandFromSingleType(
   if (type.isObjectType()) {
     const props = await type.getProperties();
     for (const prop of props) {
-      if (RENDER_BRAND_PROP_RE.test(prop.name) || RENDER_BRAND_PROP_RE.test(String(prop.escapedName))) {
+      if (
+        RENDER_BRAND_PROP_RE.test(prop.name) ||
+        RENDER_BRAND_PROP_RE.test(String(prop.escapedName))
+      ) {
         const propType = await checker.getTypeOfSymbol(prop);
         if (propType.isStringLiteralType()) {
           return propType.value;
@@ -69,10 +69,7 @@ async function extractBrandFromSingleType(
  * - Transform only when all remaining union branches share **one identical brand**.
  * - Skip mixed unions (`Currency | number`, `Currency | Percentage`), `any`, `unknown`, `never`.
  */
-export async function resolveBrandForType(
-  checker: Checker,
-  type: Type,
-): Promise<BrandResolution> {
+export async function resolveBrandForType(checker: Checker, type: Type): Promise<BrandResolution> {
   if (type.isErrorType()) {
     return { kind: "none" };
   }
@@ -177,9 +174,7 @@ export function computeCanonicalTokenId(
   symbolName: string,
 ): string {
   // Match node_modules/@scope/pkg/subpath or node_modules/pkg/subpath
-  const nmMatch = fullyQualifiedName.match(
-    /node_modules\/((?:@[^/]+\/)?[^/]+)(?:\/([^"]+))?"/,
-  );
+  const nmMatch = fullyQualifiedName.match(/node_modules\/((?:@[^/]+\/)?[^/]+)(?:\/([^"]+))?"/);
   let identitySeed: string;
   if (nmMatch) {
     const pkgName = nmMatch[1]!;
@@ -229,7 +224,8 @@ export async function resolveAutoTokenType(
   ) {
     return {
       ok: false,
-      reason: "Primitive, literal, any, unknown, or never types cannot be used as automatic DI tokens. Use createToken<T>() instead.",
+      reason:
+        "Primitive, literal, any, unknown, or never types cannot be used as automatic DI tokens. Use createToken<T>() instead.",
     };
   }
 
@@ -243,14 +239,16 @@ export async function resolveAutoTokenType(
   if (type.isIntersectionType()) {
     return {
       ok: false,
-      reason: "Intersection types cannot be used as automatic DI tokens. Use createToken<T>() instead.",
+      reason:
+        "Intersection types cannot be used as automatic DI tokens. Use createToken<T>() instead.",
     };
   }
 
   if (!type.isClassOrInterface()) {
     return {
       ok: false,
-      reason: "Only named, non-generic classes and interfaces are supported for automatic DI tokens. Use createToken<T>() instead.",
+      reason:
+        "Only named, non-generic classes and interfaces are supported for automatic DI tokens. Use createToken<T>() instead.",
     };
   }
 
@@ -258,7 +256,8 @@ export async function resolveAutoTokenType(
   if (typeParams.length > 0) {
     return {
       ok: false,
-      reason: "Generic classes and interfaces are not supported for automatic DI tokens. Use createToken<T>() instead.",
+      reason:
+        "Generic classes and interfaces are not supported for automatic DI tokens. Use createToken<T>() instead.",
     };
   }
 
@@ -266,7 +265,8 @@ export async function resolveAutoTokenType(
   if (!sym || sym.name === "__type" || sym.name === "__object") {
     return {
       ok: false,
-      reason: "Anonymous structural types cannot be used as automatic DI tokens. Use createToken<T>() instead.",
+      reason:
+        "Anonymous structural types cannot be used as automatic DI tokens. Use createToken<T>() instead.",
     };
   }
 

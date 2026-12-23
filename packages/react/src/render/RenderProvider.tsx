@@ -31,11 +31,7 @@ export interface RenderProviderProps {
   children: ReactNode;
 }
 
-export function RenderProvider({
-  renderers,
-  fallbackEmpty,
-  children,
-}: RenderProviderProps) {
+export function RenderProvider({ renderers, fallbackEmpty, children }: RenderProviderProps) {
   const parent = useContext(RenderContext);
 
   const value = useMemo<RenderContextValue>(

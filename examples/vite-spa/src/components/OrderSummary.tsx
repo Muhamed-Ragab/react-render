@@ -74,7 +74,14 @@ export function OrderSummary({
         </tbody>
       </table>
 
-      <dl style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "0.35rem 1rem", margin: "1rem 0" }}>
+      <dl
+        style={{
+          display: "grid",
+          gridTemplateColumns: "auto 1fr",
+          gap: "0.35rem 1rem",
+          margin: "1rem 0",
+        }}
+      >
         <dt>Subtotal</dt>
         <dd style={{ margin: 0 }}>{order.subtotal}</dd>
         <dt>Discount</dt>

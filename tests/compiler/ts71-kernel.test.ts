@@ -23,7 +23,9 @@ function createTempProject(): { root: string; tsconfigPath: string } {
         paths: {
           "@render-layer/core": [path.join(REPO_ROOT, "packages/core/dist/index.d.ts")],
           "@render-layer/di": [path.join(REPO_ROOT, "packages/di/dist/index.d.ts")],
-          "@render-layer/react/render": [path.join(REPO_ROOT, "packages/react/dist/render/index.d.ts")],
+          "@render-layer/react/render": [
+            path.join(REPO_ROOT, "packages/react/dist/render/index.d.ts"),
+          ],
           "@render-layer/react/di": [path.join(REPO_ROOT, "packages/react/dist/di/index.d.ts")],
         },
       },
@@ -110,10 +112,7 @@ export async function AsyncServerComponent({ payments = inject(PaymentToken) }: 
 `,
     );
 
-    fs.writeFileSync(
-      path.join(tmp.root, "src/diverged.tsx"),
-      `export const x = 1;\n`,
-    );
+    fs.writeFileSync(path.join(tmp.root, "src/diverged.tsx"), `export const x = 1;\n`);
 
     manager = new ProjectManager();
   });
@@ -140,19 +139,27 @@ export async function AsyncServerComponent({ payments = inject(PaymentToken) }: 
     expect(res.map).not.toBeNull();
 
     // Plain branded child transformed
-    expect(res.code).toContain('<span id="plain"><__rl_AutoRender brand="Currency" value={order.total} /></span>');
+    expect(res.code).toContain(
+      '<span id="plain"><__rl_AutoRender brand="Currency" value={order.total} /></span>',
+    );
     // JSX attribute left untouched
-    expect(res.code).toContain('data-raw={order.total}');
+    expect(res.code).toContain("data-raw={order.total}");
     // raw() escape hatch left untouched
     expect(res.code).toContain('<span id="raw">{raw(order.total)}</span>');
     // /* @render-ignore */ left untouched
     expect(res.code).toContain('<span id="ignored">{/* @render-ignore */ order.total}</span>');
     // Logical && branch descent
-    expect(res.code).toContain('<span id="and">{show && <__rl_AutoRender brand="Currency" value={order.total} />}</span>');
+    expect(res.code).toContain(
+      '<span id="and">{show && <__rl_AutoRender brand="Currency" value={order.total} />}</span>',
+    );
     // Conditional ?: branch descent
-    expect(res.code).toContain('<span id="ternary">{show ? <__rl_AutoRender brand="Currency" value={order.total} /> : null}</span>');
+    expect(res.code).toContain(
+      '<span id="ternary">{show ? <__rl_AutoRender brand="Currency" value={order.total} /> : null}</span>',
+    );
     // Conditional ?: preserves raw() on true branch and transforms false branch
-    expect(res.code).toContain('<span id="ternary-raw">{isDebug ? raw(order.total) : <__rl_AutoRender brand="Currency" value={order.total} />}</span>');
+    expect(res.code).toContain(
+      '<span id="ternary-raw">{isDebug ? raw(order.total) : <__rl_AutoRender brand="Currency" value={order.total} />}</span>',
+    );
     // Mixed union skipped with warning diagnostic
     expect(res.code).toContain('<span id="mixed">{order.mixed}</span>');
     expect(res.diagnostics.some((d) => d.code === "RL_MIXED_BRAND_UNION")).toBe(true);
@@ -184,7 +191,9 @@ export async function AsyncServerComponent({ payments = inject(PaymentToken) }: 
     expect(res.code).toContain("__rl_resolve(__rl_container, PaymentToken, __rl_providerName)");
 
     // Concise arrow function promoted to block body with auto token
-    expect(res.code).toContain("export const AutoCheckout = (__rl_props: { payments?: PaymentService }) => {");
+    expect(res.code).toContain(
+      "export const AutoCheckout = (__rl_props: { payments?: PaymentService }) => {",
+    );
     expect(res.code).toContain('__rl_createAutoToken("__di:v1:');
 
     // tokenOf<PaymentService>() emits canonical versioned token matching inject<PaymentService>()

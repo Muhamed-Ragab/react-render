@@ -55,7 +55,9 @@ export function App() {
                 Multi-file order dashboard example
               </p>
             </div>
-            <label style={{ display: "flex", alignItems: "center", gap: "0.4rem", cursor: "pointer" }}>
+            <label
+              style={{ display: "flex", alignItems: "center", gap: "0.4rem", cursor: "pointer" }}
+            >
               <input
                 type="checkbox"
                 checked={showDiscount}

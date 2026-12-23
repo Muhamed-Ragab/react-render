@@ -19,9 +19,7 @@ export function AutoRender<K extends BrandName>({
     return <>{fallbackEmpty !== undefined ? fallbackEmpty : ctx.fallbackEmpty}</>;
   }
 
-  const renderer = ctx.renderers[brand] as
-    | ((val: RenderBrandMap[K]) => ReactNode)
-    | undefined;
+  const renderer = ctx.renderers[brand] as ((val: RenderBrandMap[K]) => ReactNode) | undefined;
 
   if (!renderer) {
     return <>{String(value)}</>;

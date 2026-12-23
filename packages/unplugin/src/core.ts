@@ -57,9 +57,7 @@ export const renderLayerUnplugin: UnpluginInstance<RenderLayerPluginOptions | un
     }
 
     const manager = new ProjectManager();
-    const resolvedTsconfig = rawOptions.tsconfig
-      ? normalizePosixPath(rawOptions.tsconfig)
-      : null;
+    const resolvedTsconfig = rawOptions.tsconfig ? normalizePosixPath(rawOptions.tsconfig) : null;
 
     const getTsconfigForFile = (cleanId: string): string | null =>
       resolvedTsconfig ?? findNearestTsconfig(cleanId);
@@ -117,7 +115,8 @@ export const renderLayerUnplugin: UnpluginInstance<RenderLayerPluginOptions | un
         const ctx = await manager.getOrCreateProject(tsconfigPath);
         manager.queueNotification(ctx, {
           filePath: cleanId,
-          kind: change.event === "create" ? "create" : change.event === "delete" ? "delete" : "change",
+          kind:
+            change.event === "create" ? "create" : change.event === "delete" ? "delete" : "change",
         });
       },
 

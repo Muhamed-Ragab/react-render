@@ -25,7 +25,14 @@ export function ActivityLog({ entries, onClear }: ActivityLogProps) {
           Trigger a payment or select an order to see injected services in action.
         </p>
       ) : (
-        <ul style={{ margin: "0.6rem 0 0", paddingLeft: "1.2rem", fontFamily: "monospace", fontSize: "0.85rem" }}>
+        <ul
+          style={{
+            margin: "0.6rem 0 0",
+            paddingLeft: "1.2rem",
+            fontFamily: "monospace",
+            fontSize: "0.85rem",
+          }}
+        >
           {entries.map((entry, idx) => (
             <li key={`${idx}-${entry}`}>{entry}</li>
           ))}

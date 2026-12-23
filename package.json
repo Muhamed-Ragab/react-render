@@ -1,37 +1,56 @@
 {
   "name": "react-render-layer-monorepo",
-  "private": true,
   "version": "0.1.0",
-  "type": "module",
-  "packageManager": "bun@1.5.0",
+  "private": true,
   "workspaces": [
     "packages/*",
     "examples/*"
   ],
-  "trustedDependencies": [
-    "esbuild"
-  ],
-  "engines": {
-    "node": ">=22.17.0"
-  },
+  "type": "module",
   "scripts": {
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:boundaries": "vitest run tests/integration/package-boundaries.test.ts",
-    "clean": "turbo run clean && rm -rf node_modules"
+    "clean": "turbo run clean && rm -rf node_modules",
+    "prepare": "husky",
+    "release:publish": "bun run build && bun publish --access public --workspaces"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.0",
     "@types/node": "^22.15.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
+    "husky": "^9.1.7",
     "jsdom": "^26.1.0",
+    "lint-staged": "^17.7.1",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "turbo": "^2.5.0",
     "typescript": "7.1.2",
     "vitest": "^3.2.0"
-  }
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}": [
+      "oxlint --fix",
+      "oxfmt --write"
+    ],
+    "*.{json,css,html}": [
+      "oxfmt --write"
+    ]
+  },
+  "engines": {
+    "node": ">=22.17.0"
+  },
+  "packageManager": "bun@1.5.0",
+  "trustedDependencies": [
+    "esbuild"
+  ]
 }

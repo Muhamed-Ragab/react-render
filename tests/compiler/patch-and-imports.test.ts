@@ -49,7 +49,11 @@ describe("ImportManager & directive prologue preservation", () => {
     expect(alias).toBe("__rl_AutoRender");
 
     const res = applyPatches(src, "App.tsx", imports.toPatches());
-    expect(res.code.startsWith(`"use client";\nimport { AutoRender as __rl_AutoRender } from "@render-layer/react/render";\n`)).toBe(true);
+    expect(
+      res.code.startsWith(
+        `"use client";\nimport { AutoRender as __rl_AutoRender } from "@render-layer/react/render";\n`,
+      ),
+    ).toBe(true);
   });
 
   it("handles BOM + hashbang + 'use server' prologue", () => {

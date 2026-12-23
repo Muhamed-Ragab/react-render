@@ -64,8 +64,7 @@ export function SafeTime({
     );
   }
 
-  const effectiveTimeZone =
-    useClientTimeZoneAfterHydration && hydrated ? undefined : timeZone;
+  const effectiveTimeZone = useClientTimeZoneAfterHydration && hydrated ? undefined : timeZone;
   const formatted = formatDateValue(date, locale, effectiveTimeZone, formatOptions);
 
   return (

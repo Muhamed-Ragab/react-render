@@ -33,7 +33,11 @@ export function collectImportSpecifiers(sourceFile: SourceFile): string[] {
   for (const stmt of sourceFile.statements) {
     if (tsIs.isImportDeclaration(stmt) && tsIs.isStringLiteral(stmt.moduleSpecifier)) {
       specifiers.push(stmt.moduleSpecifier.text);
-    } else if (tsIs.isExportDeclaration(stmt) && stmt.moduleSpecifier && tsIs.isStringLiteral(stmt.moduleSpecifier)) {
+    } else if (
+      tsIs.isExportDeclaration(stmt) &&
+      stmt.moduleSpecifier &&
+      tsIs.isStringLiteral(stmt.moduleSpecifier)
+    ) {
       specifiers.push(stmt.moduleSpecifier.text);
     }
   }
@@ -115,9 +119,10 @@ export function collectTopLevelBodyBindings(bodyStatements: readonly Node[]): {
   for (const stmt of bodyStatements) {
     if (tsIs.isVariableStatement(stmt)) {
       const declList = stmt.declarationList;
-      const isVar = declList.kind === SyntaxKind.VariableDeclarationList &&
+      const isVar =
+        declList.kind === SyntaxKind.VariableDeclarationList &&
         !(declList.flags & 1) && // NodeFlags.Let
-        !(declList.flags & 2);   // NodeFlags.Const
+        !(declList.flags & 2); // NodeFlags.Const
       const target = isVar ? vars : lexical;
       for (const decl of declList.declarations) {
         collectFromBindingName(decl.name, target);

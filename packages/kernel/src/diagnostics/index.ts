@@ -19,16 +19,11 @@ export interface KernelDiagnostic {
   readonly pass: DiagnosticPass;
 }
 
-export function createDiagnostic(
-  diag: KernelDiagnostic,
-): KernelDiagnostic {
+export function createDiagnostic(diag: KernelDiagnostic): KernelDiagnostic {
   return diag;
 }
 
-export function getLineAndColumn(
-  source: string,
-  offset: number,
-): { line: number; column: number } {
+export function getLineAndColumn(source: string, offset: number): { line: number; column: number } {
   const clamped = Math.max(0, Math.min(offset, source.length));
   let line = 1;
   let lastNewline = -1;
@@ -41,10 +36,7 @@ export function getLineAndColumn(
   return { line, column: clamped - lastNewline };
 }
 
-export function formatCodeFrame(
-  source: string,
-  diagnostic: KernelDiagnostic,
-): string {
+export function formatCodeFrame(source: string, diagnostic: KernelDiagnostic): string {
   const { line, column } = getLineAndColumn(source, diagnostic.start);
   const lines = source.split(/\r?\n/);
   const lineText = lines[line - 1] ?? "";
