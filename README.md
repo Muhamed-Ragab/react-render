@@ -41,7 +41,7 @@ See [examples/vite-spa](./examples/vite-spa) for a Vite + React example wiring `
 
 ## Benchmarks (TypeScript `7.1.2`, Node.js `v24.22.1`)
 
-Run with `node scripts/benchmark.ts`:
+Run with `bun scripts/benchmark.ts`:
 
 | Components | Cold Total | Per-file p50 | Per-file p95 | Single-file HMR |
 | :--- | :--- | :--- | :--- | :--- |
