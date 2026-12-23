@@ -38,3 +38,13 @@ pnpm test:boundaries
 ## Example
 
 See [examples/vite-spa](./examples/vite-spa) for a Vite + React example wiring `viteRenderLayer` with branded rendering and prop DI.
+
+## Benchmarks (TypeScript `7.1.2`, Node.js `v24.22.1`)
+
+Run with `node scripts/benchmark.ts`:
+
+| Components | Cold Total | Per-file p50 | Per-file p95 | Single-file HMR |
+| :--- | :--- | :--- | :--- | :--- |
+| 100 | `989.8ms` | `5.17ms` | `23.65ms` | `11.81ms` |
+| 500 | `1993.1ms` | `3.00ms` | `6.09ms` | `8.72ms` |
+| 2,000 | `6799.9ms` | `2.52ms` | `5.74ms` | `16.01ms` |

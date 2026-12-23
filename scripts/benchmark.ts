@@ -98,3 +98,4 @@ export function Component${i}({ price, svc = inject(Tok${i}) }: { price: Branded
 
 await runBenchmark(100);
 await runBenchmark(500);
+await runBenchmark(2000);
