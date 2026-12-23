@@ -22,17 +22,17 @@ See [react_render_layer_implementation_plan.md](./react_render_layer_implementat
 ## Requirements
 
 - **Node.js** `>= 22.17.0`
-- **pnpm** `12.x`
+- **Bun** `1.x`
 - **TypeScript** `7.1.x`
 
 ## Scripts
 
 ```bash
-pnpm install
-pnpm build
-pnpm typecheck
-pnpm test
-pnpm test:boundaries
+bun install
+bun run build
+bun run typecheck
+bun run test
+bun run test:boundaries
 ```
 
 ## Example
