@@ -63,7 +63,11 @@ async function processJsxChildExpression(
   // Conditional branch descent: `cond ? a : b`
   if (tsIs.isConditionalExpression(inner)) {
     await processJsxChildExpression(ctx, inner.whenTrue, getTokenStart(ctx.source, inner.whenTrue));
-    await processJsxChildExpression(ctx, inner.whenFalse, getTokenStart(ctx.source, inner.whenFalse));
+    await processJsxChildExpression(
+      ctx,
+      inner.whenFalse,
+      getTokenStart(ctx.source, inner.whenFalse),
+    );
     return;
   }
 

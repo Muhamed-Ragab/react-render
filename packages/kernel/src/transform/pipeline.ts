@@ -13,7 +13,11 @@ import * as tsIs from "typescript/ast/is";
 import type { CompilerConfig } from "@render-layer/rules";
 import { fastHash } from "../cache/index.js";
 import type { KernelDiagnostic } from "../diagnostics/index.js";
-import { normalizePosixPath, type ProjectContext, type ProjectManager } from "../project/manager.js";
+import {
+  normalizePosixPath,
+  type ProjectContext,
+  type ProjectManager,
+} from "../project/manager.js";
 import { collectIdentifiers, collectImportSpecifiers } from "./ast-utils.js";
 import { ImportManager } from "./import-manager.js";
 import { applyPatches, type SourcePatch } from "./patch-planner.js";

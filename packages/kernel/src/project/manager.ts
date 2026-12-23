@@ -1,12 +1,6 @@
 import { createHash } from "node:crypto";
 import path from "node:path";
-import {
-  API,
-  type Program,
-  type Project,
-  type ProjectId,
-  type Snapshot,
-} from "typescript/async";
+import { API, type Program, type Project, type ProjectId, type Snapshot } from "typescript/async";
 import { createFileSystemLayer } from "typescript/fs";
 import type { SourceFile } from "typescript/ast";
 import { fastHash, ReverseDependencyGraph, type TransformCacheEntry } from "../cache/index.js";
@@ -54,10 +48,7 @@ export function normalizePosixPath(filePath: string): string {
 }
 
 function stableProjectId(configPath: string): string {
-  return createHash("sha256")
-    .update(normalizePosixPath(configPath))
-    .digest("hex")
-    .slice(0, 12);
+  return createHash("sha256").update(normalizePosixPath(configPath)).digest("hex").slice(0, 12);
 }
 
 /**
@@ -258,8 +249,7 @@ export class ProjectManager implements AsyncDisposable {
         });
 
         const nextProgram =
-          nextSnapshot.getProgram(prevLease.program.id) ??
-          nextSnapshot.getProjects()[0]?.program;
+          nextSnapshot.getProgram(prevLease.program.id) ?? nextSnapshot.getProjects()[0]?.program;
 
         if (!nextProgram) {
           await nextSnapshot.dispose();
@@ -310,11 +300,7 @@ export class ProjectManager implements AsyncDisposable {
         if (released) return;
         released = true;
         internal.refCount--;
-        if (
-          internal !== ctx.activeLease &&
-          internal.refCount === 0 &&
-          !internal.disposed
-        ) {
+        if (internal !== ctx.activeLease && internal.refCount === 0 && !internal.disposed) {
           internal.disposed = true;
           await internal.snapshot.dispose().catch(() => {});
         }

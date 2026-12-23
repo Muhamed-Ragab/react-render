@@ -6,15 +6,9 @@ import type { PaymentService } from "../types/payment.js";
 import type { ReceiptIdGenerator } from "../types/receipt-id.js";
 import { createAnalyticsService } from "./analytics.js";
 import { EventLoggerToken } from "./event-logger.js";
-import {
-  createNotificationService,
-  NotificationServiceToken,
-} from "./notification.js";
+import { createNotificationService, NotificationServiceToken } from "./notification.js";
 import { createPaymentService, PaymentServiceToken } from "./payment.js";
-import {
-  ReceiptIdGeneratorToken,
-  SequentialReceiptIdGenerator,
-} from "./receipt-id.js";
+import { ReceiptIdGeneratorToken, SequentialReceiptIdGenerator } from "./receipt-id.js";
 
 /**
  * Composition root: wires concrete service implementations against

@@ -38,7 +38,9 @@ export function OrderList({ orders, selectedOrderId, onSelect }: OrderListProps)
               cursor: "pointer",
             }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.25rem" }}>
+            <div
+              style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.25rem" }}
+            >
               <strong>{order.id}</strong>
               <span
                 style={{

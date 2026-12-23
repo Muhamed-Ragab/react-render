@@ -123,12 +123,16 @@ export function View({ email }: { email: string }) {
 
     expect(res.changed).toBe(true);
     expect(res.diagnostics).toHaveLength(0);
-    expect(res.code).toContain('<__rl_MaskedEmail address={email} />');
-    expect(res.code).toContain('<__rl_AuditBoundary><Secret /></__rl_AuditBoundary>');
-    expect(res.code).toContain('const price = __rl_recordMetric(fetchPrice());');
+    expect(res.code).toContain("<__rl_MaskedEmail address={email} />");
+    expect(res.code).toContain("<__rl_AuditBoundary><Secret /></__rl_AuditBoundary>");
+    expect(res.code).toContain("const price = __rl_recordMetric(fetchPrice());");
     expect(res.code).toContain('import { MaskedEmail as __rl_MaskedEmail } from "@acme/ui";');
-    expect(res.code).toContain('import { AuditBoundary as __rl_AuditBoundary } from "@acme/security";');
-    expect(res.code).toContain('import { recordMetric as __rl_recordMetric } from "@acme/metrics";');
+    expect(res.code).toContain(
+      'import { AuditBoundary as __rl_AuditBoundary } from "@acme/security";',
+    );
+    expect(res.code).toContain(
+      'import { recordMetric as __rl_recordMetric } from "@acme/metrics";',
+    );
   });
 
   it("replaces HTML intrinsic JSX tags with custom components via replaceJsxTag", async () => {
@@ -176,7 +180,9 @@ export function View({ email }: { email: string }) {
     expect(res.diagnostics).toHaveLength(0);
     expect(res.code).toContain('<__rl_Button type="button" onClick={onClick}>Save</__rl_Button>');
     expect(res.code).toContain('<__rl_TextField type="text" placeholder="Name" />');
-    expect(res.code).toContain('import { Button as __rl_Button, TextField as __rl_TextField } from "@acme/ui";');
+    expect(res.code).toContain(
+      'import { Button as __rl_Button, TextField as __rl_TextField } from "@acme/ui";',
+    );
   });
 
   it("automatically skips replacing tags inside the target component file to avoid recursion", async () => {

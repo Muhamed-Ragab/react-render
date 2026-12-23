@@ -35,11 +35,10 @@ export class MissingBindingError extends DIError {
   constructor(token: InjectionToken<unknown>, providerName?: string) {
     const label = formatTokenLabel(token);
     const ctx = providerName ? ` in <DIProvider name="${providerName}">` : "";
-    super(
-      "DI_MISSING_BINDING",
-      `No binding registered for token "${label}"${ctx}.`,
-      { tokenLabel: label, providerName },
-    );
+    super("DI_MISSING_BINDING", `No binding registered for token "${label}"${ctx}.`, {
+      tokenLabel: label,
+      providerName,
+    });
     this.name = "MissingBindingError";
   }
 }
@@ -50,11 +49,10 @@ export class CircularDependencyError extends DIError {
   constructor(cycle: readonly string[], providerName?: string) {
     const chain = cycle.join(" -> ");
     const ctx = providerName ? ` in <DIProvider name="${providerName}">` : "";
-    super(
-      "DI_CIRCULAR_DEPENDENCY",
-      `Circular dependency detected${ctx}: ${chain}`,
-      { tokenLabel: cycle[cycle.length - 1], providerName },
-    );
+    super("DI_CIRCULAR_DEPENDENCY", `Circular dependency detected${ctx}: ${chain}`, {
+      tokenLabel: cycle[cycle.length - 1],
+      providerName,
+    });
     this.name = "CircularDependencyError";
     this.cycle = cycle;
   }
@@ -63,11 +61,9 @@ export class CircularDependencyError extends DIError {
 export class DisposedContainerError extends DIError {
   constructor(providerName?: string) {
     const ctx = providerName ? ` ("${providerName}")` : "";
-    super(
-      "DI_CONTAINER_DISPOSED",
-      `Cannot use DI container${ctx} after it has been disposed.`,
-      { providerName },
-    );
+    super("DI_CONTAINER_DISPOSED", `Cannot use DI container${ctx} after it has been disposed.`, {
+      providerName,
+    });
     this.name = "DisposedContainerError";
   }
 }

@@ -76,7 +76,9 @@ export function Component${i}({ price, svc = inject(Tok${i}) }: { price: Branded
 
     // Single-file HMR-style update
     const target = files[0]!;
-    const updatedSource = target.source.replace("return <div", "return <section").replace("</div>", "</section>");
+    const updatedSource = target.source
+      .replace("return <div", "return <section")
+      .replace("</div>", "</section>");
     const hmrStart = performance.now();
     await transformFile({
       filePath: target.filePath,

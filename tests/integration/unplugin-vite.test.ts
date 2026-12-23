@@ -102,9 +102,7 @@ export function View({ inv }: { inv: Invoice }) {
         server: {
           moduleGraph: {
             getModulesByFile: (f) =>
-              f.replace(/\\/g, "/") === normalizedApp
-                ? new Set([{ id: appFile }])
-                : undefined,
+              f.replace(/\\/g, "/") === normalizedApp ? new Set([{ id: appFile }]) : undefined,
           },
         },
       });

@@ -50,7 +50,8 @@ export class DIContainer implements Disposable, AsyncDisposable {
   constructor(options?: DIContainerOptions) {
     this.name = options?.name;
     this.parent = options?.parent;
-    this.transientInRender = options?.transientInRender ?? options?.parent?.transientInRender ?? "warn";
+    this.transientInRender =
+      options?.transientInRender ?? options?.parent?.transientInRender ?? "warn";
   }
 
   get isDisposed(): boolean {
@@ -144,9 +145,7 @@ export class DIContainer implements Disposable, AsyncDisposable {
     }
   }
 
-  private findBinding(
-    tokenId: string,
-  ): { owner: DIContainer; stored: StoredBinding } | undefined {
+  private findBinding(tokenId: string): { owner: DIContainer; stored: StoredBinding } | undefined {
     const local = this.bindings.get(tokenId);
     if (local) return { owner: this, stored: local };
     return this.parent?.findBinding(tokenId);

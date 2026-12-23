@@ -1,8 +1,4 @@
-export {
-  fastHash,
-  ReverseDependencyGraph,
-  type TransformCacheEntry,
-} from "./cache/index.js";
+export { fastHash, ReverseDependencyGraph, type TransformCacheEntry } from "./cache/index.js";
 export {
   createDiagnostic,
   formatCodeFrame,

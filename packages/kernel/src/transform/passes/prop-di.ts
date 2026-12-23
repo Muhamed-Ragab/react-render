@@ -12,17 +12,9 @@ import {
   type ParameterDeclaration,
 } from "typescript/ast";
 import * as tsIs from "typescript/ast/is";
-import {
-  isNamedHelperCall,
-  resolveAutoTokenType,
-} from "../../analysis/semantic.js";
+import { isNamedHelperCall, resolveAutoTokenType } from "../../analysis/semantic.js";
 import { createDiagnostic, type KernelDiagnostic } from "../../diagnostics/index.js";
-import {
-  collectTopLevelBodyBindings,
-  getNodeText,
-  getTokenStart,
-  walkAst,
-} from "../ast-utils.js";
+import { collectTopLevelBodyBindings, getNodeText, getTokenStart, walkAst } from "../ast-utils.js";
 import type { ImportManager } from "../import-manager.js";
 import type { SourcePatch } from "../patch-planner.js";
 
@@ -67,7 +59,8 @@ function isSupportedComponentShape(
     return {
       supported: false,
       isAsync: true,
-      reason: "Async functions / React Server Components are not supported for compile-time prop DI.",
+      reason:
+        "Async functions / React Server Components are not supported for compile-time prop DI.",
     };
   }
 
@@ -109,7 +102,8 @@ function isSupportedComponentShape(
 
   return {
     supported: false,
-    reason: "Default-parameter inject() is only supported in named PascalCase components, forwardRef(), or memo().",
+    reason:
+      "Default-parameter inject() is only supported in named PascalCase components, forwardRef(), or memo().",
   };
 }
 
@@ -136,7 +130,10 @@ function findBodyPrologueEnd(source: string, bodyStart: number): number {
         const text = source.slice(pos + 1, end);
         if (text === "use strict" || text === "use no memo") {
           pos = end + 1;
-          while (pos < source.length && (source[pos] === ";" || source[pos] === " " || source[pos] === "\t")) {
+          while (
+            pos < source.length &&
+            (source[pos] === ";" || source[pos] === " " || source[pos] === "\t")
+          ) {
             pos++;
           }
           continue;
@@ -190,7 +187,7 @@ export async function runTokenOfMacroPass(
           filePath: ctx.filePath,
           start,
           length: call.end - start,
-          hint: "Use createToken<T>(\"Label\") for generic, union, primitive, or anonymous structural types.",
+          hint: 'Use createToken<T>("Label") for generic, union, primitive, or anonymous structural types.',
           pass: "auto-token",
         }),
       );
@@ -202,9 +199,7 @@ export async function runTokenOfMacroPass(
       "createAutoToken",
       "__rl_createAutoToken",
     );
-    const qualifierArg = call.arguments[0]
-      ? `, ${getNodeText(ctx.source, call.arguments[0])}`
-      : "";
+    const qualifierArg = call.arguments[0] ? `, ${getNodeText(ctx.source, call.arguments[0])}` : "";
 
     ctx.patches.push({
       kind: "replace",
@@ -292,7 +287,7 @@ export async function runPropDIPass(
             filePath: ctx.filePath,
             start: callStart,
             length: call.end - callStart,
-            hint: "Use createToken<T>(\"Label\") and pass it to inject(token).",
+            hint: 'Use createToken<T>("Label") and pass it to inject(token).',
             pass: "auto-token",
           }),
         );
