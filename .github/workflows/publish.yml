@@ -39,4 +39,4 @@ jobs:
       - name: Publish packages
         run: bun run release:publish
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.RENDER_NPM_TOKEN }}
