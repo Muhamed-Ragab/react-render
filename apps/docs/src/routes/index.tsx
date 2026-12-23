@@ -111,7 +111,11 @@ function Home() {
               Package Reference
             </Link>
           </div>
-          <pre className="mt-2 rounded-lg border bg-fd-card px-4 py-2.5 text-xs sm:text-sm font-mono text-fd-foreground overflow-x-auto max-w-full">
+          <pre
+            tabIndex={0}
+            aria-label="Install command"
+            className="mt-2 rounded-lg border bg-fd-card px-4 py-2.5 text-xs sm:text-sm font-mono text-fd-foreground overflow-x-auto max-w-full"
+          >
             <code>bun add @render-layer/core @render-layer/di @render-layer/react</code>
           </pre>
         </section>
@@ -146,7 +150,11 @@ function Home() {
               <div className="border-b px-4 py-2 text-xs font-medium text-fd-muted-foreground">
                 Source (OrderCard.tsx)
               </div>
-              <pre className="overflow-x-auto p-4 text-xs leading-relaxed font-mono">
+              <pre
+                tabIndex={0}
+                aria-label="Source code example before compilation"
+                className="overflow-x-auto p-4 text-xs leading-relaxed font-mono"
+              >
                 <code>{BEFORE_CODE}</code>
               </pre>
             </div>
@@ -154,7 +162,11 @@ function Home() {
               <div className="border-b px-4 py-2 text-xs font-medium text-fd-muted-foreground">
                 Compiled Output
               </div>
-              <pre className="overflow-x-auto p-4 text-xs leading-relaxed font-mono">
+              <pre
+                tabIndex={0}
+                aria-label="Compiled output example"
+                className="overflow-x-auto p-4 text-xs leading-relaxed font-mono"
+              >
                 <code>{AFTER_CODE}</code>
               </pre>
             </div>

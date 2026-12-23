@@ -1,5 +1,6 @@
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
 import { appName, gitConfig } from "./shared";
+import { siteConfig } from "./site";
 
 export function baseOptions(): BaseLayoutProps {
   return {
@@ -12,12 +13,12 @@ export function baseOptions(): BaseLayoutProps {
             className="size-5 shrink-0"
             aria-hidden="true"
           >
-            <rect width="64" height="64" rx="14" fill="#09090b" />
+            <rect width="64" height="64" rx="14" fill={siteConfig.themeColorDark} />
             <path
               d="M20 18h14c7.732 0 14 5.373 14 12s-6.268 12-14 12h-5l12 10H31L20 42V18Z"
-              fill="#38bdf8"
+              className="fill-fd-primary"
             />
-            <rect x="20" y="18" width="8" height="28" rx="2" fill="#f8fafc" />
+            <rect x="20" y="18" width="8" height="28" rx="2" fill={siteConfig.themeColorLight} />
           </svg>
           <span>{appName}</span>
         </span>
