@@ -1,0 +1,12 @@
+---
+title: "@render-layer/rules"
+description: Typed compiler configuration, rule validation, and JSX tag definitions.
+---
+
+`@render-layer/rules` defines the configuration schema and runtime validator shared between user configs, `@render-layer/kernel`, and `@render-layer/unplugin`.
+
+## Exports
+
+- `defineCompilerConfig(config)` — Identity helper providing full TypeScript inference for compiler configs.
+- `validateRuleConfig(config)` — Validates rule structure and returns an array of error messages.
+- Types: `CompilerConfig`, `CompilerRule`, `RuleAction`, `RuleMatcher`, `HtmlTagName`, `JsxIntrinsicTag`, `JsxTagName`, `SvgTagName`.

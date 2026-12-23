@@ -1,0 +1,61 @@
+---
+title: Branded-Value Auto-Rendering
+description: Automatically format branded TypeScript values in JSX with RenderProvider, brandAs, raw, and SafeTime.
+---
+
+Branded-value auto-rendering lets you attach semantic domain labels to TypeScript types and resolve their JSX presentation from a central `RenderProvider`.
+
+## Creating Branded Values
+
+Use `brandAs()` or the `Branded<T, Brand>` utility type from `@render-layer/core`:
+
+```tsx
+import { brandAs, raw, type Branded } from "@render-layer/core";
+
+type Price = Branded<number, "Currency">;
+
+const total: Price = brandAs<"Currency">(129.99);
+const discount = brandAs<"Percentage">(0.15);
+const createdAt = brandAs<"ISODate">("2026-12-23T12:00:00.000Z");
+```
+
+When rendered inside JSX:
+
+```tsx
+<p>{total}</p>
+<p>{discount}</p>
+<p>{createdAt}</p>
+```
+
+The compiler detects each branded type via TypeScript's type checker and rewrites the JSX child expression to `<AutoRender brand="..." value={...} />`.
+
+## Registering Renderers
+
+Provide renderer functions once at your app root using `RenderProvider` from `@render-layer/react`:
+
+```tsx
+import { RenderProvider, SafeTime } from "@render-layer/react";
+
+<RenderProvider
+  renderers={{
+    Currency: (value) => <strong>${value.toFixed(2)}</strong>,
+    Percentage: (value) => <span>{(value * 100).toFixed(1)}%</span>,
+    ISODate: (value) => <SafeTime value={value} timeZone="UTC" />,
+  }}
+>
+  <App />
+</RenderProvider>;
+```
+
+## Escaping Auto-Rendering with `raw()`
+
+When you need the underlying primitive value — either inside JSX or when passing values to functions/APIs — wrap it with `raw()`:
+
+```tsx
+<p>{raw(total)}</p>
+payments.charge(raw(total));
+```
+
+## Hydration-Safe Dates with `SafeTime`
+
+`@render-layer/react` includes `<SafeTime value={isoString} timeZone="UTC" />` for deterministic, hydration-safe date rendering across server and client environments.

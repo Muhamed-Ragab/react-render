@@ -1,0 +1,40 @@
+---
+title: "@render-layer/di"
+description: Dependency injection container, lifetimes, disposal registry, error classes, and compile-time macro stubs.
+---
+
+`@render-layer/di` provides the DI container, lifecycle management, typed error hierarchy, and compile-time macro stubs (`inject`, `tokenOf`).
+
+## Subpath Exports
+
+- `@render-layer/di`
+- `@render-layer/di/container`
+- `@render-layer/di/errors`
+- `@render-layer/di/macros`
+- `@render-layer/di/lifecycle`
+
+## Container (`./container`)
+
+- `createContainer(options?)` — Factory returning a `DIContainer`.
+- `DIContainer` — Service registration, resolution, scoping, and disposal.
+- `resolveFromOptionalContainer(container, token)` — Helper for optional container lookups.
+- Types: `DIContainerOptions`, `ServiceBinding`, `ServiceScope`.
+
+## Errors (`./errors`)
+
+- `DIError` (base class)
+- `CircularDependencyError`
+- `DisposedContainerError`
+- `MissingBindingError`
+- `MissingProviderError`
+- `UncompiledMacroError`
+
+## Lifecycle (`./lifecycle`)
+
+- `DisposalRegistry` — Tracks disposable callbacks and instances for deterministic cleanup.
+- Types: `DisposableCallback`, `DisposableInstance`.
+
+## Macros (`./macros`)
+
+- `inject(token?)` — Compile-time macro rewritten to `useInject(...)` by `@render-layer/kernel`.
+- `tokenOf<T>()` — Compile-time macro producing a canonical auto-token.

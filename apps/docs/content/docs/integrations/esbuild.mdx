@@ -1,0 +1,24 @@
+---
+title: esbuild Integration
+description: Use @render-layer/unplugin/esbuild with esbuild builds.
+---
+
+```ts title="build.ts"
+import esbuild from "esbuild";
+import { esbuildRenderLayer } from "@render-layer/unplugin/esbuild";
+import { compilerConfig } from "./compiler.config";
+
+await esbuild.build({
+  entryPoints: ["src/index.tsx"],
+  bundle: true,
+  outfile: "dist/bundle.js",
+  plugins: [
+    esbuildRenderLayer({
+      tsconfig: "./tsconfig.json",
+      compilerConfig,
+    }),
+  ],
+});
+```
+
+See the [unplugin package reference](/docs/packages/unplugin) for all configuration options.

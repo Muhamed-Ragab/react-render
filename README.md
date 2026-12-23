@@ -363,6 +363,15 @@ bun run test
 bun run test:boundaries
 ```
 
+## Documentation
+
+The documentation website lives in `apps/docs` (built with Fumadocs and TanStack Start).
+
+```bash
+bun run docs:dev
+bun run docs:build
+```
+
 ## Example
 
 Explore the complete Vite example:

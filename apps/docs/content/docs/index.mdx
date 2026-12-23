@@ -1,0 +1,42 @@
+---
+title: Introduction
+description: A TypeScript-aware React compiler for configurable compile-time JSX transformations, branded-value auto-rendering, and dependency injection.
+---
+
+**React Render Layer** is a compiler and runtime platform that extends how React components are written and compiled.
+
+It uses **TypeScript semantic analysis** to transform JSX, automate value rendering, inject dependencies, and apply custom rules at compile time — without repetitive application-level boilerplate.
+
+## Why React Render Layer?
+
+As React applications grow, repetitive patterns spread across components:
+
+- **Repeated formatting logic:** Formatting currencies, percentages, dates, and domain-specific values throughout JSX.
+- **Scattered dependency wiring:** Relying on prop drilling, hidden context access, or module-level singletons to obtain services.
+- **Inconsistent UI primitives:** Replacing native HTML elements with design-system components across dozens of files.
+- **Cross-cutting concerns:** Masking sensitive values, wrapping boundaries, sanitizing expressions, and instrumenting calls by hand.
+
+React Render Layer moves these concerns into typed, configurable compiler transformations.
+
+## Core Capabilities
+
+1. **Branded-Value Auto-Rendering** — Render branded TypeScript values directly in JSX using registered renderers, with `raw()` as the explicit escape hatch.
+2. **Compile-Time Dependency Injection** — Declare dependencies in component default parameters with `inject()`, resolved automatically at build time and easily overridden via props in tests.
+3. **Configurable JSX Transformations** — Define typed compiler rules once (`replaceJsxTag`, `wrapJsxComponent`, `replaceJsxChild`, `wrapExpression`, `wrapCallResult`) and apply them consistently across matching files.
+
+## Monorepo Packages
+
+| Package | Responsibility |
+| --- | --- |
+| `@render-layer/core` | Zero-dependency branded types, `raw()`, `brandAs()`, and token primitives. |
+| `@render-layer/di` | DI container, lifetimes, disposal registry, errors, and macro stubs. |
+| `@render-layer/react` | React providers (`RenderProvider`, `DIProvider`), `AutoRender`, `SafeTime`, and `useInject`. |
+| `@render-layer/rules` | Typed compiler configuration and rule validation. |
+| `@render-layer/kernel` | TypeScript `7.1` semantic analysis, snapshot management, patch planning, and transform passes. |
+| `@render-layer/unplugin` | Build-tool adapters for Vite, Rollup, Webpack, Rspack, and esbuild. |
+
+## Next Steps
+
+- [Install React Render Layer](/docs/getting-started/installation)
+- [Build your first example in Quick Start](/docs/getting-started/quick-start)
+- [Explore how the compiler works](/docs/architecture/how-it-works)

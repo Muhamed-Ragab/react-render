@@ -1,0 +1,16 @@
+{
+  "title": "Documentation",
+  "pages": [
+    "index",
+    "---Getting Started---",
+    "getting-started",
+    "---Guides---",
+    "guides",
+    "---Integrations---",
+    "integrations",
+    "---Packages---",
+    "packages",
+    "---Architecture---",
+    "architecture"
+  ]
+}

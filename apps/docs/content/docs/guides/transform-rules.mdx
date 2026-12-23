@@ -1,0 +1,82 @@
+---
+title: Configurable JSX Transform Rules
+description: Define typed compiler rules with defineCompilerConfig to replace tags, wrap components, and transform expressions.
+---
+
+Use `defineCompilerConfig()` from `@render-layer/rules` to declare compile-time transformation rules once and apply them consistently across matching files.
+
+## Supported Actions
+
+| Action | Purpose |
+| --- | --- |
+| `replaceJsxTag` | Replace JSX tags with custom components. |
+| `wrapJsxComponent` | Wrap components with boundaries or providers. |
+| `replaceJsxChild` | Replace matched JSX child expressions. |
+| `wrapExpression` | Wrap expressions with custom functions. |
+| `wrapCallResult` | Wrap function call results for instrumentation or processing. |
+
+## Example Configuration
+
+```ts title="compiler.config.ts"
+import { defineCompilerConfig } from "@render-layer/rules";
+
+export const compilerConfig = defineCompilerConfig({
+  rules: [
+    {
+      id: "replace-button",
+      files: /src\/components\/.+\.tsx$/,
+      match: { jsxTag: "button" },
+      action: {
+        kind: "replaceJsxTag",
+        component: "AppButton",
+        from: "./AppButton.js",
+      },
+    },
+    {
+      id: "guard-secret",
+      match: { jsxTag: "Secret" },
+      action: {
+        kind: "wrapJsxComponent",
+        component: "AuditBoundary",
+        from: "@acme/security",
+      },
+    },
+    {
+      id: "mask-email",
+      match: { symbol: "email" },
+      action: {
+        kind: "replaceJsxChild",
+        component: "MaskedEmail",
+        from: "@acme/ui",
+        valueProp: "address",
+      },
+    },
+    {
+      id: "sanitize-html",
+      match: { symbol: "rawHtml" },
+      action: {
+        kind: "wrapExpression",
+        callee: "sanitize",
+        from: "@acme/security",
+      },
+    },
+    {
+      id: "track-price",
+      match: { callName: "fetchPrice" },
+      action: {
+        kind: "wrapCallResult",
+        callee: "recordMetric",
+        from: "@acme/metrics",
+      },
+    },
+  ],
+});
+```
+
+## Matching & Filtering Features
+
+- **File-level regex filters** (`files`)
+- **Rule priorities** to control ordering when multiple rules match
+- **JSX tag, symbol, brand, and call matching** (`RuleMatcher`)
+- **Package-aware symbol matching** via `fromPackage`
+- **Automatic validation** via `validateRuleConfig()` at plugin initialization time

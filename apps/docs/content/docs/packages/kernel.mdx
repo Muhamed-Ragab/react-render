@@ -1,0 +1,17 @@
+---
+title: "@render-layer/kernel"
+description: TypeScript 7.1 semantic analysis, snapshot management, patch planning, import management, and transformation pipeline.
+---
+
+`@render-layer/kernel` powers the compiler layer using TypeScript `7.1.x` semantic analysis and `magic-string` patch application.
+
+**Peer dependency:** `typescript 7.1.x`
+
+## Key Modules
+
+- **Project & Snapshots:** `ProjectManager`, `normalizePosixPath`, `FileNotification`, `ProjectContext`, `SnapshotLease`
+- **Caching & Dependency Graph:** `fastHash`, `ReverseDependencyGraph`, `TransformCacheEntry`
+- **Semantic Analysis:** `computeCanonicalTokenId`, `isNamedHelperCall`, `isSymbolFromPackage`, `resolveAutoTokenType`, `resolveBrandForType`, `resolveOriginSymbol`
+- **Import & Patch Management:** `ImportManager`, `findDirectivePrologueEnd`, `applyPatches`, `SourcePatch`
+- **Transform Pipeline:** `transformFile`, `TransformFileOptions`, `TransformFileResult`
+- **Diagnostics:** `createDiagnostic`, `formatCodeFrame`, `getLineAndColumn`, `KernelDiagnostic`

@@ -1,0 +1,31 @@
+---
+title: "@render-layer/react"
+description: React runtime providers, AutoRender, SafeTime, and DI hooks for React Render Layer.
+---
+
+`@render-layer/react` supplies the runtime components and hooks targeted by compiled React Render Layer output.
+
+**Peer dependency:** `react >= 18.2.0`
+
+## Subpath Exports
+
+- `@render-layer/react`
+- `@render-layer/react/render`
+- `@render-layer/react/di`
+
+## Rendering Exports (`./render`)
+
+- `RenderProvider` — Registers branded-value renderers for a React subtree.
+- `AutoRender` — Compiler target component that looks up and renders a branded value.
+- `SafeTime` — Hydration-safe date/time formatting component.
+- `useRenderContext()` — Accesses the current renderer registry.
+- Types: `AutoRenderProps`, `BrandRenderer`, `BrandRendererMap`, `RenderContextValue`, `RenderProviderProps`, `SafeTimeProps`.
+
+## DI Exports (`./di`)
+
+- `DIProvider` — Provides a `DIContainer` instance via React context.
+- `DIContext` — Underlying React context object.
+- `useInject(token)` — Resolves a dependency from the nearest `DIProvider`.
+- `useDIContainerOptional()` — Returns the current container or `undefined`.
+- `useDIProviderNameOptional()` — Returns the optional provider label for diagnostics.
+- Types: `DIContextValue`, `DIProviderProps`.
