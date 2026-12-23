@@ -1,0 +1,25 @@
+---
+title: Rollup Integration
+description: Use @render-layer/unplugin/rollup to run React Render Layer transformations during Rollup builds.
+---
+
+```ts title="rollup.config.mjs"
+import { rollupRenderLayer } from "@render-layer/unplugin/rollup";
+import { compilerConfig } from "./compiler.config.js";
+
+export default {
+  input: "src/index.tsx",
+  output: {
+    dir: "dist",
+    format: "esm",
+  },
+  plugins: [
+    rollupRenderLayer({
+      tsconfig: "./tsconfig.json",
+      compilerConfig,
+    }),
+  ],
+};
+```
+
+See the [unplugin package reference](/docs/packages/unplugin) for all available `RenderLayerPluginOptions`.

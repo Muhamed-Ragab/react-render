@@ -1,0 +1,20 @@
+---
+title: Rspack Integration
+description: Use @render-layer/unplugin/rspack for fast Rspack builds with React Render Layer.
+---
+
+```js title="rspack.config.mjs"
+import { rspackRenderLayer } from "@render-layer/unplugin/rspack";
+import { compilerConfig } from "./compiler.config.js";
+
+export default {
+  plugins: [
+    rspackRenderLayer({
+      tsconfig: "./tsconfig.json",
+      compilerConfig,
+    }),
+  ],
+};
+```
+
+See the [unplugin package reference](/docs/packages/unplugin) for all configuration options.

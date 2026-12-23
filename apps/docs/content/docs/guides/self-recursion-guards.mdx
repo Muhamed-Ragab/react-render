@@ -1,0 +1,19 @@
+---
+title: Self-Recursion Guards
+description: How React Render Layer prevents infinite recursion when replacing or wrapping JSX components in their own defining file.
+---
+
+When defining a global rule such as replacing every `<button>` with `<AppButton>` or wrapping `<Secret>` with `<AuditBoundary>`, a naive compiler pass would also rewrite the JSX **inside `AppButton.tsx` itself**, causing infinite recursion at runtime.
+
+## How `isSelfImportTarget` Protects You
+
+In `@render-layer/kernel`, both `replaceJsxTag` and `wrapJsxComponent` guard against self-recursion using `isSelfImportTarget`:
+
+- Before applying a rule to a file, the compiler compares the current source file path against the rule action's resolved `from` target.
+- If the file **is** the target module defining the replacement or wrapper component, that rule is automatically skipped for that file.
+- Every other matching file continues to be transformed normally.
+
+## Best Practice for Rule Authors
+
+- Prefer explicit relative or package specifiers in `action.from` (for example `./AppButton.js` or `@acme/ui`).
+- When modifying transform passes inside `packages/kernel`, always add a regression test under `tests/compiler/` verifying self-recursion stays guarded.

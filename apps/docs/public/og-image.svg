@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#09090b" />
+      <stop offset="1" stop-color="#0f172a" />
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(960 120) rotate(135) scale(520 380)">
+      <stop stop-color="#38bdf8" stop-opacity="0.28" />
+      <stop offset="1" stop-color="#38bdf8" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)" />
+  <rect width="1200" height="630" fill="url(#glow)" />
+  <rect x="72" y="72" width="1056" height="486" rx="24" stroke="#1e293b" stroke-width="2" />
+  <rect x="112" y="116" width="56" height="56" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
+  <path d="M128 130h12c6.627 0 12 4.477 12 10s-5.373 10-12 10h-4l10 8h-8l-10-8v-20Z" fill="#38bdf8" />
+  <rect x="128" y="130" width="6.5" height="24" rx="1.5" fill="#f8fafc" />
+  <text x="190" y="153" fill="#94a3b8" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="24" font-weight="600">@render-layer</text>
+  <text x="112" y="295" fill="#f8fafc" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="76" font-weight="700" letter-spacing="-0.03em">React Render Layer</text>
+  <text x="112" y="362" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="32" font-weight="400">TypeScript-aware compile-time JSX transformations,</text>
+  <text x="112" y="406" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="32" font-weight="400">branded-value auto-rendering, and dependency injection.</text>
+  <g transform="translate(112 468)">
+    <rect width="205" height="44" rx="22" fill="#1e293b" />
+    <text x="24" y="28" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="20">TypeScript 7.1</text>
+    <rect x="225" width="145" height="44" rx="22" fill="#1e293b" />
+    <text x="252" y="28" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, monospace" font-size="20">React 19</text>
+    <rect x="390" width="160" height="44" rx="22" fill="#1e293b" />
+    <text x="419" y="28" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, monospace" font-size="20">unplugin</text>
+  </g>
+</svg>

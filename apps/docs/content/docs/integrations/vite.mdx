@@ -1,0 +1,29 @@
+---
+title: Vite Integration
+description: Configure @render-layer/unplugin/vite before @vitejs/plugin-react for TypeScript-aware transforms and HMR.
+---
+
+Register `viteRenderLayer` **before** `react()` so transformations run in the `pre` phase against original TypeScript/TSX source files.
+
+```ts title="vite.config.ts"
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import { viteRenderLayer } from "@render-layer/unplugin/vite";
+import { compilerConfig } from "./compiler.config";
+
+export default defineConfig({
+  plugins: [
+    viteRenderLayer({
+      tsconfig: "./tsconfig.json",
+      compilerConfig,
+    }),
+    react(),
+  ],
+});
+```
+
+## Notes
+
+- Supports full Vite HMR with incremental TypeScript snapshot invalidation.
+- If `tsconfig` is omitted, `@render-layer/unplugin` automatically discovers the nearest `tsconfig.json` from the transformed file path.
+- Supported file extensions: `.ts`, `.tsx`, `.mts`, `.cts` (ignoring `node_modules/`, `.d.ts`, and virtual modules).

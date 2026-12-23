@@ -1,0 +1,26 @@
+---
+title: "@render-layer/core"
+description: Zero-dependency branded types, raw(), brandAs(), and DI token primitives.
+---
+
+`@render-layer/core` has **zero runtime dependencies** and provides the shared primitives used by both the runtime and compiler packages.
+
+## Subpath Exports
+
+- `@render-layer/core`
+- `@render-layer/core/brand`
+- `@render-layer/core/tokens`
+
+## Branding Exports (`./brand`)
+
+- `brandAs(value)` — Casts a value into a branded type `Branded<T, Brand>`.
+- `raw(value)` — Explicit escape hatch returning the unbranded underlying value.
+- Types: `BrandName`, `Branded`, `RenderBrandMap`, `Unbrand`, `renderBrand`.
+
+## Token Exports (`./tokens`)
+
+- `createToken(label)` — Creates an explicit `InjectionToken`.
+- `createAutoToken(id)` — Creates a compiler-generated auto-token.
+- `formatTokenLabel(token)` — Returns a readable label for diagnostics.
+- `isInjectionToken(value)` — Runtime type guard for `InjectionToken`.
+- Types: `InjectionToken`, `TokenKind`.

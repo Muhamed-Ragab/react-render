@@ -4,7 +4,8 @@
   "private": true,
   "workspaces": [
     "packages/*",
-    "examples/*"
+    "examples/*",
+    "apps/*"
   ],
   "type": "module",
   "scripts": {
@@ -18,6 +19,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:boundaries": "vitest run tests/integration/package-boundaries.test.ts",
+    "docs:dev": "bun run --cwd apps/docs dev",
+    "docs:build": "bun run --cwd apps/docs build",
     "clean": "turbo run clean && rm -rf node_modules",
     "prepare": "husky",
     "release:publish": "bun run build && bun publish --access public --workspaces"

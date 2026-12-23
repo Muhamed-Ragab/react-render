@@ -1,0 +1,22 @@
+---
+title: Benchmarks
+description: Compiler cold-build and incremental HMR benchmark methodology and measured results.
+---
+
+Benchmarks are measured with **TypeScript `7.1.2`** and **Node.js `v24.22.1`**.
+
+## Running Benchmarks
+
+```bash
+bun scripts/benchmark.ts
+```
+
+## Results
+
+| Components | Cold Total | Per-file p50 | Per-file p95 | Single-file HMR |
+| --- | --- | --- | --- | --- |
+| 100 | 989.8ms | 5.17ms | 23.65ms | 11.81ms |
+| 500 | 1993.1ms | 3.00ms | 6.09ms | 8.72ms |
+| 2,000 | 6799.9ms | 2.52ms | 5.74ms | 16.01ms |
+
+> Benchmark results are environment-dependent. Run the benchmark suite on your own hardware for comparable measurements.

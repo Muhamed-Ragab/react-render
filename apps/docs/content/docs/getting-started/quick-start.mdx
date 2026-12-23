@@ -1,0 +1,74 @@
+---
+title: Quick Start
+description: Set up React Render Layer with Vite, register a branded renderer, and inject a service in under five minutes.
+---
+
+## 1. Configure Vite
+
+Register `viteRenderLayer` **before** `@vitejs/plugin-react` so TypeScript semantic analysis runs on your original TSX source:
+
+```ts title="vite.config.ts"
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import { viteRenderLayer } from "@render-layer/unplugin/vite";
+
+export default defineConfig({
+  plugins: [
+    viteRenderLayer({
+      tsconfig: "./tsconfig.json",
+    }),
+    react(),
+  ],
+});
+```
+
+## 2. Register Renderers at the Root
+
+Wrap your application with `RenderProvider` and register renderers for your branded types:
+
+```tsx title="src/main.tsx"
+import { createRoot } from "react-dom/client";
+import { RenderProvider, SafeTime } from "@render-layer/react";
+import { App } from "./App";
+
+createRoot(document.getElementById("root")!).render(
+  <RenderProvider
+    renderers={{
+      Currency: (value) => <strong>${value.toFixed(2)}</strong>,
+      Percentage: (value) => <span>{(value * 100).toFixed(1)}%</span>,
+      ISODate: (value) => <SafeTime value={value} timeZone="UTC" />,
+    }}
+  >
+    <App />
+  </RenderProvider>,
+);
+```
+
+## 3. Render Branded Values in JSX
+
+```tsx title="src/App.tsx"
+import { brandAs, raw } from "@render-layer/core";
+
+export function App() {
+  const total = brandAs<"Currency">(129.99);
+  const discount = brandAs<"Percentage">(0.15);
+
+  return (
+    <main>
+      <p>Total: {total}</p>
+      <p>Discount: {discount}</p>
+      <p>Raw numeric value: {raw(total)}</p>
+    </main>
+  );
+}
+```
+
+At compile time, `{total}` and `{discount}` are rewritten to `<AutoRender brand="..." value={...} />`, while `{raw(total)}` stays untouched as a plain number.
+
+## 4. Explore the Complete Example
+
+A working multi-file application lives at `examples/vite-spa`:
+
+```bash
+bun run --cwd examples/vite-spa dev
+```

@@ -1,31 +1,226 @@
-# React Render Layer & Compile-Time DI
+# React Render Layer
 
-> **Write clean domain values, inject services like props, and swap HTML tags globally — without runtime boilerplate.**
+> **A TypeScript-aware React Compiler for configurable compile-time transformations.**
 
-## The Problem
+React Render Layer is a compiler and runtime platform that extends how React components are written and compiled.
 
-In large React apps, three kinds of boilerplate quietly take over every component:
+It uses TypeScript semantic analysis to transform JSX, automate value rendering, inject dependencies, and apply custom transformations at compile time — without requiring repetitive application-level boilerplate.
 
-1. **Formatting soup in JSX.** Developers repeat `formatCurrency(order.total)`, `formatPercent(order.discount)`, and `<SafeTime value={order.createdAt} />` in hundreds of places. Miss one, and a raw number like `129.99` or an ISO string leaks straight into the UI.
-2. **Rigid service wiring & painful testing.** Components pull dependencies through hidden `useContext()` hooks, module singletons, or prop drilling. Writing a unit test or swapping an implementation means mocking modules or wrapping trees in layers of providers.
-3. **All-or-nothing design system migrations.** Replacing every plain `<button>` or `<input>` with your design system's `<AppButton>` usually means touching hundreds of files, fighting merge conflicts, and chasing stragglers in code review.
+## Why React Render Layer?
 
-## The Solution
+As React applications grow, repetitive patterns spread across components:
 
-A TypeScript `7.1.x`-aware React compiler plugin and runtime platform that moves that repetition to compile time:
+- **Repeated formatting logic:** Developers manually format currencies, percentages, dates, and domain-specific values throughout JSX.
+- **Scattered dependency wiring:** Components rely on prop drilling, hidden context access, or module-level singletons to obtain services.
+- **Inconsistent UI primitives:** Replacing native HTML elements with design-system components requires repetitive changes across the codebase.
+- **Cross-cutting concerns:** Masking sensitive values, adding boundaries, sanitizing expressions, and instrumenting calls often require manually editing individual components.
 
-1. **Branded-value JSX auto-rendering** — render `Branded<number, "Currency">`, `Branded<number, "Percentage">`, and `Branded<string, "ISODate">` directly in JSX with zero manual formatting calls (plus `raw()` as an escape hatch).
-2. **Compile-time default-prop dependency injection** — inject services into optional component props via `inject(token)` or type-based `inject<T>()`.
-3. **Custom compiler rules** — transform JSX tags, children, expressions, and call results with `defineCompilerConfig()`, with automatic self-file recursion protection.
+React Render Layer moves these concerns into configurable compiler transformations.
 
-## How It Compiles
+## Core Capabilities
 
-### Before (what you write)
+### 1. Branded-Value Auto-Rendering
+
+Render branded TypeScript values directly in JSX without manually calling formatting functions.
+
+```tsx
+import { brandAs, raw } from "@render-layer/core";
+
+const total = brandAs<"Currency">(129.99);
+const discount = brandAs<"Percentage">(0.15);
+const createdAt = brandAs<"ISODate">("2026-12-23T12:00:00.000Z");
+
+// Automatically resolved through registered renderers.
+<p>{total}</p>
+<p>{discount}</p>
+<p>{createdAt}</p>
+
+// Explicit escape hatch.
+<p>{raw(total)}</p>
+```
+
+Register renderers once at the application root:
+
+```tsx
+import { RenderProvider, SafeTime } from "@render-layer/react";
+
+<RenderProvider
+  renderers={{
+    Currency: (value) => <strong>${value.toFixed(2)}</strong>,
+    Percentage: (value) => <span>{(value * 100).toFixed(1)}%</span>,
+    ISODate: (value) => <SafeTime value={value} timeZone="UTC" />,
+  }}
+>
+  <App />
+</RenderProvider>
+```
+
+### 2. Compile-Time Dependency Injection
+
+Inject dependencies through component default parameters.
+
+Instead of manually accessing contexts or passing services through multiple component layers, declare dependencies where they are needed.
+
+```tsx
+import { inject } from "@render-layer/di";
+
+interface OrderCardProps {
+  total: number;
+  payments?: PaymentService;
+  analytics?: AnalyticsService;
+}
+
+export function OrderCard({
+  total,
+  payments = inject(PaymentServiceToken),
+  analytics = inject<AnalyticsService>(),
+}: OrderCardProps) {
+  return (
+    <button
+      onClick={() => {
+        analytics.track("pay");
+        payments.charge(total);
+      }}
+    >
+      Pay Now
+    </button>
+  );
+}
+```
+
+The compiler transforms the `inject()` expressions into runtime dependency resolution.
+
+**Supported injection approaches:**
+
+- Explicit token injection: `inject(PaymentServiceToken)`
+- Type-based injection: `inject<AnalyticsService>()`
+- Direct hook access: `useInject(PaymentServiceToken)`
+- Testing overrides: pass dependencies directly through component props.
+
+The DI container supports:
+
+- Singleton, scoped, and transient lifetimes.
+- Explicit and type-based tokens.
+- Disposal and lifecycle management.
+- Circular dependency diagnostics.
+
+### 3. Configurable JSX Transformations
+
+Define compiler rules once and apply them consistently across matching files.
+
+React Render Layer supports five transformation actions:
+
+| Action             | Purpose                                                       |
+| ------------------ | ------------------------------------------------------------- |
+| `replaceJsxTag`    | Replace JSX tags with custom components.                      |
+| `wrapJsxComponent` | Wrap components with boundaries or providers.                 |
+| `replaceJsxChild`  | Replace matched JSX child expressions.                        |
+| `wrapExpression`   | Wrap expressions with custom functions.                       |
+| `wrapCallResult`   | Wrap function call results for instrumentation or processing. |
+
+Example:
+
+```ts
+import { defineCompilerConfig } from "@render-layer/rules";
+
+export const compilerConfig = defineCompilerConfig({
+  rules: [
+    {
+      id: "replace-button",
+      files: /src\/components\/.+\.tsx$/,
+      match: { jsxTag: "button" },
+      action: {
+        kind: "replaceJsxTag",
+        component: "AppButton",
+        from: "./AppButton.js",
+      },
+    },
+    {
+      id: "guard-secret",
+      match: { jsxTag: "Secret" },
+      action: {
+        kind: "wrapJsxComponent",
+        component: "AuditBoundary",
+        from: "@acme/security",
+      },
+    },
+    {
+      id: "mask-email",
+      match: { symbol: "email" },
+      action: {
+        kind: "replaceJsxChild",
+        component: "MaskedEmail",
+        from: "@acme/ui",
+        valueProp: "address",
+      },
+    },
+    {
+      id: "sanitize-html",
+      match: { symbol: "rawHtml" },
+      action: {
+        kind: "wrapExpression",
+        callee: "sanitize",
+        from: "@acme/security",
+      },
+    },
+    {
+      id: "track-price",
+      match: { callName: "fetchPrice" },
+      action: {
+        kind: "wrapCallResult",
+        callee: "recordMetric",
+        from: "@acme/metrics",
+      },
+    },
+  ],
+});
+```
+
+**Compiler configuration features:**
+
+- File-level regex filters.
+- Rule priorities.
+- JSX tag and symbol matching.
+- Brand-based matching.
+- Function call matching.
+- Package-aware symbol matching through `fromPackage`.
+- Automatic self-file recursion protection.
+
+## How It Works
+
+React Render Layer separates compilation from runtime execution.
+
+### Compiler Layer
+
+The compiler analyzes TypeScript source files and applies configured transformations.
+
+Its responsibilities include:
+
+- TypeScript semantic analysis.
+- JSX and expression transformations.
+- Dependency injection transformation.
+- Import management.
+- Patch planning.
+- Compiler configuration and rule validation.
+- Build-tool integration.
+
+### Runtime Layer
+
+The runtime provides the functionality required by transformed components.
+
+Its responsibilities include:
+
+- Branded-value rendering.
+- React rendering providers.
+- Dependency injection containers.
+- Dependency resolution hooks.
+- Lifecycle and disposal management.
+
+### Before Compilation
 
 ```tsx
 import { raw, type Branded } from "@render-layer/core";
 import { inject } from "@render-layer/di";
-import { PaymentServiceToken, type AnalyticsService, type PaymentService } from "./services";
 
 interface OrderCardProps {
   total: Branded<number, "Currency">;
@@ -42,7 +237,13 @@ export function OrderCard({
     <section>
       <p>Total: {total}</p>
       <p>Raw: {raw(total)}</p>
-      <button onClick={() => { analytics.track("pay"); payments.charge(raw(total)); }}>
+
+      <button
+        onClick={() => {
+          analytics.track("pay");
+          payments.charge(raw(total));
+        }}
+      >
         Pay Now
       </button>
     </section>
@@ -50,17 +251,18 @@ export function OrderCard({
 }
 ```
 
-### After (compiled output)
+### After Compilation
 
-With `viteRenderLayer` configured with a `replaceJsxTag` rule mapping `button` → `AppButton`:
+With a `replaceJsxTag` rule mapping `button` to `AppButton`, the compiler produces the equivalent transformed component:
 
 ```tsx
 import { raw, type Branded } from "@render-layer/core";
-import { useInject as __rl_useInject } from "@render-layer/react";
-import { AutoRender as __rl_AutoRender } from "@render-layer/react";
+import {
+  useInject as __rl_useInject,
+  AutoRender as __rl_AutoRender,
+} from "@render-layer/react";
 import { AppButton as __rl_AppButton } from "./AppButton.js";
 import { tokenOf as __rl_tokenOf } from "@render-layer/di";
-import { PaymentServiceToken, type AnalyticsService, type PaymentService } from "./services";
 
 export function OrderCard({
   total,
@@ -69,9 +271,18 @@ export function OrderCard({
 }: OrderCardProps) {
   return (
     <section>
-      <p>Total: <__rl_AutoRender brand="Currency" value={total} /></p>
+      <p>
+        Total: <__rl_AutoRender brand="Currency" value={total} />
+      </p>
+
       <p>Raw: {raw(total)}</p>
-      <__rl_AppButton onClick={() => { analytics.track("pay"); payments.charge(raw(total)); }}>
+
+      <__rl_AppButton
+        onClick={() => {
+          analytics.track("pay");
+          payments.charge(raw(total));
+        }}
+      >
         Pay Now
       </__rl_AppButton>
     </section>
@@ -79,169 +290,70 @@ export function OrderCard({
 }
 ```
 
-## Ways to Use It
-
-### 1. Branded-Value Auto-Rendering
-
-Tag values with `brandAs<"Currency">`, `brandAs<"Percentage">`, or `brandAs<"ISODate">`, register renderers once in `<RenderProvider>`, and drop them straight into JSX:
-
-```tsx
-import { brandAs, raw, type Branded } from "@render-layer/core";
-import { AutoRender, RenderProvider, SafeTime } from "@render-layer/react";
-
-// At app root:
-<RenderProvider
-  renderers={{
-    Currency: (value) => <strong>${value.toFixed(2)}</strong>,
-    Percentage: (value) => <span>{(value * 100).toFixed(1)}%</span>,
-    ISODate: (value) => <SafeTime value={value} timeZone="UTC" />,
-  }}
->
-  <App />
-</RenderProvider>
-
-// In data:
-const total = brandAs<"Currency">(129.99);
-const createdAt = brandAs<"ISODate">("2026-12-23T12:00:00.000Z");
-
-// In components:
-<p>{total}</p>                        // Auto-rendered as <strong>$129.99</strong>
-<p>{raw(total)}</p>                   // Escape hatch: renders plain 129.99
-<p>{showDiscount ? discount : null}</p> // Works inside ternaries too
-<AutoRender brand="Currency" value={total} /> // Explicit component usage
-```
-
-### 2. Compile-Time Dependency Injection
-
-Bind services to a `DIContainer` with explicit tokens (`createToken()`) or type-based tokens (`tokenOf<T>()`), supporting `singleton`, `scoped`, and `transient` lifetimes:
-
-```tsx
-import { createToken } from "@render-layer/core";
-import { createContainer, inject, tokenOf } from "@render-layer/di";
-import { DIProvider, useInject } from "@render-layer/react";
-
-export const PaymentServiceToken = createToken<PaymentService>("PaymentService");
-
-const container = createContainer({ name: "app-root" });
-container.bind(PaymentServiceToken, { useValue: paymentService });
-container.bind<AnalyticsService>(tokenOf<AnalyticsService>(), { useValue: analyticsService });
-
-// Wrap your app root:
-<DIProvider container={container} name="AppRoot">
-  <App />
-</DIProvider>
-```
-
-You can consume injected services in three ways:
-
-1. **Explicit token default prop:** `payments = inject(PaymentServiceToken)`
-2. **Type-based default prop:** `analytics = inject<AnalyticsService>()`
-3. **Hook inside a component:** `const payments = useInject(PaymentServiceToken)`
-4. **Testing / overrides:** pass the prop directly — `<OrderCard total={total} payments={mockPayments} />` bypasses the container completely.
-
-### 3. Custom Compiler Rules (`defineCompilerConfig()`)
-
-Target files with `files` regex filters, order rules with `priority`, and verify imports with symbol-level `fromPackage` matching. All five rule actions are supported:
-
-| Action `kind` | Matcher | What It Does |
-| :--- | :--- | :--- |
-| `replaceJsxTag` | `jsxTag` | Replaces `<button ...>...</button>` with `<AppButton ...>...</AppButton>` (auto-skips target file to avoid recursion) |
-| `wrapJsxComponent` | `jsxTag` | Wraps `<Secret />` in `<AuditBoundary><Secret /></AuditBoundary>` (auto-skips target file) |
-| `replaceJsxChild` | `symbol` / `brand` | Replaces `{email}` with `<MaskedEmail address={email} />` |
-| `wrapExpression` | `symbol` / `brand` | Wraps `{expr}` in `formatExpr(expr)` |
-| `wrapCallResult` | `callName` | Wraps `fetchPrice()` in `recordMetric(fetchPrice())` |
-
-```ts
-import { defineCompilerConfig } from "@render-layer/rules";
-
-export const compilerConfig = defineCompilerConfig({
-  rules: [
-    // Replace intrinsic HTML tags globally
-    {
-      id: "replace-button",
-      files: /src\/components\/.+\.tsx$/,
-      match: { jsxTag: "button" },
-      action: { kind: "replaceJsxTag", component: "AppButton", from: "./AppButton.js" },
-    },
-    // Wrap sensitive components in a boundary
-    {
-      id: "guard-secret",
-      match: { jsxTag: "Secret" },
-      action: { kind: "wrapJsxComponent", component: "AuditBoundary", from: "@acme/security" },
-    },
-    // Replace a matched JSX child expression
-    {
-      id: "mask-email",
-      match: { symbol: "email" },
-      action: { kind: "replaceJsxChild", component: "MaskedEmail", from: "@acme/ui", valueProp: "address" },
-    },
-    // Wrap a matched expression
-    {
-      id: "sanitize-html",
-      match: { symbol: "rawHtml" },
-      action: { kind: "wrapExpression", callee: "sanitize", from: "@acme/security" },
-    },
-    // Instrument a function call result
-    {
-      id: "track-price",
-      match: { callName: "fetchPrice" },
-      action: { kind: "wrapCallResult", callee: "recordMetric", from: "@acme/metrics" },
-    },
-  ],
-});
-```
+The generated output illustrates the compiler transformations; the application code remains the source of truth.
 
 ## Integration
 
-Install the runtime packages and the unplugin adapter:
+React Render Layer integrates with common JavaScript build tools through its unplugin adapters.
+
+### Installation
 
 ```bash
 bun add @render-layer/core @render-layer/di @render-layer/react
 bun add -D @render-layer/unplugin
 ```
 
-Register the plugin **before** your React plugin:
+### Vite Integration
+
+Register React Render Layer before the React plugin.
 
 ```ts
-// vite.config.ts
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { viteRenderLayer } from "@render-layer/unplugin/vite";
 
 export default defineConfig({
   plugins: [
-    viteRenderLayer({ tsconfig: "./tsconfig.json", compilerConfig }),
+    viteRenderLayer({
+      tsconfig: "./tsconfig.json",
+      compilerConfig,
+    }),
     react(),
   ],
 });
 ```
 
-Supported bundler adapters from `@render-layer/unplugin`:
-- `@render-layer/unplugin/vite`
-- `@render-layer/unplugin/rollup`
-- `@render-layer/unplugin/webpack`
-- `@render-layer/unplugin/rspack`
-- `@render-layer/unplugin/esbuild`
+### Supported Build Tools
+
+| Build Tool | Adapter                          |
+| ---------- | -------------------------------- |
+| Vite       | `@render-layer/unplugin/vite`    |
+| Rollup     | `@render-layer/unplugin/rollup`  |
+| Webpack    | `@render-layer/unplugin/webpack` |
+| Rspack     | `@render-layer/unplugin/rspack`  |
+| esbuild    | `@render-layer/unplugin/esbuild` |
 
 ## Packages
 
-| Package | Description |
-| :--- | :--- |
-| `@render-layer/core` | Brand types (`Branded<T, K>`, `Unbrand<T>`), `raw()`, `brandAs()`, and token primitives (zero runtime deps) |
-| `@render-layer/di` | `DIContainer`, lifetimes (`singleton`/`scoped`/`transient`), disposal, cycle diagnostics, and uncompiled macro stubs |
-| `@render-layer/react` | `<RenderProvider>`, `<AutoRender>`, `<SafeTime>`, `<DIProvider>`, `useDIContainerOptional()`, `useInject()` |
-| `@render-layer/rules` | Typed compiler rule configuration (`defineCompilerConfig()`) and validation |
-| `@render-layer/kernel` | TypeScript 7.1 `typescript/async` single-flight snapshot manager, patch planner, directive-safe import manager, semantic analysis, and transform passes |
-| `@render-layer/unplugin` | Vite (with semantic HMR invalidation), Rollup, Webpack, Rspack, and esbuild adapters |
+React Render Layer is organized as a modular monorepo.
+
+| Package                  | Responsibility                                                                                                   |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `@render-layer/core`     | Branded types, `raw()`, `brandAs()`, and token primitives.                                                       |
+| `@render-layer/di`       | DI container, dependency resolution, lifetimes, disposal, and diagnostics.                                       |
+| `@render-layer/react`    | React providers, rendering components, and DI hooks.                                                             |
+| `@render-layer/rules`    | Typed compiler configuration and rule validation.                                                                |
+| `@render-layer/kernel`   | TypeScript semantic analysis, snapshot management, patch planning, import management, and transformation passes. |
+| `@render-layer/unplugin` | Build-tool adapters for Vite, Rollup, Webpack, Rspack, and esbuild.                                              |
 
 ## Requirements
 
-- **Node.js** `>= 22.17.0`
-- **Bun** `1.x`
-- **TypeScript** `7.1.x`
-- **React** `19.x`
+- Node.js `>= 22.17.0`
+- Bun `1.x`
+- TypeScript `7.1.x`
+- React `19.x`
 
-## Scripts
+## Development
 
 ```bash
 bun install
@@ -251,20 +363,45 @@ bun run test
 bun run test:boundaries
 ```
 
+## Documentation
+
+The documentation website lives in `apps/docs` (built with Fumadocs and TanStack Start).
+
+```bash
+bun run docs:dev
+bun run docs:build
+```
+
 ## Example
 
-See [examples/vite-spa](./examples/vite-spa) for a complete Vite 8 + React 19 multi-file order dashboard wiring `viteRenderLayer` with branded rendering, explicit & type-based prop DI, and `replaceJsxTag`.
+Explore the complete Vite example:
+
+`examples/vite-spa`
+
+It demonstrates branded-value rendering, explicit and type-based dependency injection, and JSX tag replacement in a multi-file React application.
 
 ```bash
 bun run --cwd examples/vite-spa dev
 ```
 
-## Benchmarks (TypeScript `7.1.2`, Node.js `v24.22.1`)
+## Benchmarks
 
-Run with `bun scripts/benchmark.ts`:
+Benchmarks run with TypeScript `7.1.2` and Node.js `v24.22.1`.
+
+Run them using:
+
+```bash
+bun scripts/benchmark.ts
+```
 
 | Components | Cold Total | Per-file p50 | Per-file p95 | Single-file HMR |
-| :--- | :--- | :--- | :--- | :--- |
-| 100 | `989.8ms` | `5.17ms` | `23.65ms` | `11.81ms` |
-| 500 | `1993.1ms` | `3.00ms` | `6.09ms` | `8.72ms` |
-| 2,000 | `6799.9ms` | `2.52ms` | `5.74ms` | `16.01ms` |
+| ---------- | ---------- | ------------ | ------------ | --------------- |
+| 100        | 989.8ms    | 5.17ms       | 23.65ms      | 11.81ms         |
+| 500        | 1993.1ms   | 3.00ms       | 6.09ms       | 8.72ms          |
+| 2,000      | 6799.9ms   | 2.52ms       | 5.74ms       | 16.01ms         |
+
+_Benchmark results are environment-dependent. Run the benchmark suite on your own hardware for comparable measurements._
+
+## License
+
+See [LICENSE](LICENSE) for license information.
