@@ -7,5 +7,14 @@
     "no-var": "error",
     "prefer-const": "warn"
   },
-  "ignorePatterns": ["dist", "node_modules", ".turbo", "bun.lock"]
+  "ignorePatterns": [
+    "dist",
+    "node_modules",
+    ".turbo",
+    "bun.lock",
+    ".source",
+    ".output",
+    ".tanstack",
+    "**/routeTree.gen.ts"
+  ]
 }

@@ -1,0 +1,4 @@
+{
+  "title": "Integrations",
+  "pages": ["vite", "rollup", "webpack", "rspack", "esbuild"]
+}

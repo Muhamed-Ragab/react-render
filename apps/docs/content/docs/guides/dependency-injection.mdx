@@ -1,0 +1,75 @@
+---
+title: Compile-Time Dependency Injection
+description: Inject services through component default parameters using inject(), tokens, lifetimes, and disposal.
+---
+
+React Render Layer supports compile-time dependency injection through component default parameters. Declare dependencies where a component needs them, and override them directly via props in tests.
+
+## Declaring Dependencies with `inject()`
+
+```tsx
+import { inject } from "@render-layer/di";
+
+interface OrderCardProps {
+  total: number;
+  payments?: PaymentService;
+  analytics?: AnalyticsService;
+}
+
+export function OrderCard({
+  total,
+  payments = inject(PaymentServiceToken),
+  analytics = inject<AnalyticsService>(),
+}: OrderCardProps) {
+  return (
+    <button
+      onClick={() => {
+        analytics.track("pay");
+        payments.charge(total);
+      }}
+    >
+      Pay Now
+    </button>
+  );
+}
+```
+
+The compiler rewrites `inject()` expressions into runtime hooks:
+
+```tsx
+payments = __rl_useInject(PaymentServiceToken),
+analytics = __rl_useInject(__rl_tokenOf<AnalyticsService>()),
+```
+
+## Supported Injection Styles
+
+- **Explicit token injection:** `inject(PaymentServiceToken)` (created with `createToken()`)
+- **Type-based auto-token injection:** `inject<AnalyticsService>()` (compiled to `tokenOf<AnalyticsService>()`)
+- **Direct hook access:** `useInject(PaymentServiceToken)` from `@render-layer/react`
+- **Testing overrides:** pass mock services directly as component props: `<OrderCard total={42} payments={mockPayments} />`
+
+## Providing a Container
+
+Create a container with `createContainer()` from `@render-layer/di` and pass it to `DIProvider` from `@render-layer/react`:
+
+```tsx
+import { createContainer } from "@render-layer/di";
+import { DIProvider } from "@render-layer/react";
+
+const container = createContainer();
+container.register(PaymentServiceToken, () => new PaymentService(), {
+  scope: "singleton",
+});
+
+export function Root({ children }: { children: React.ReactNode }) {
+  return <DIProvider container={container}>{children}</DIProvider>;
+}
+```
+
+## Lifetimes, Disposal, and Diagnostics
+
+`DIContainer` supports:
+
+- **Singleton, scoped, and transient** lifetimes (`ServiceScope`)
+- **Disposal tracking** via `DisposalRegistry`
+- **Structured errors**: `CircularDependencyError`, `DisposedContainerError`, `MissingBindingError`, `MissingProviderError`, and `UncompiledMacroError`

@@ -1,0 +1,38 @@
+---
+title: Installation
+description: Requirements and package installation for React Render Layer using Bun, pnpm, or npm.
+---
+
+## Requirements
+
+- **Node.js** `>= 22.17.0`
+- **Bun** `1.x` (recommended)
+- **TypeScript** `7.1.x`
+- **React** `19.x` (peer dependency `>= 18.2.0` on `@render-layer/react`)
+
+## Install Runtime & Compiler Packages
+
+Install the runtime packages as dependencies and `@render-layer/unplugin` as a dev dependency:
+
+```bash
+bun add @render-layer/core @render-layer/di @render-layer/react
+bun add -D @render-layer/unplugin @render-layer/rules
+```
+
+If you only need a subset of features:
+
+- **Branded-value auto-rendering only:** `@render-layer/core`, `@render-layer/react`, and `@render-layer/unplugin`.
+- **Dependency injection only:** `@render-layer/core`, `@render-layer/di`, `@render-layer/react`, and `@render-layer/unplugin`.
+- **Custom JSX transformation rules:** add `@render-layer/rules` for `defineCompilerConfig()`.
+
+## Verify Monorepo Development Setup
+
+If you are contributing directly to the repository:
+
+```bash
+bun install
+bun run build
+bun run typecheck
+bun run test
+bun run test:boundaries
+```

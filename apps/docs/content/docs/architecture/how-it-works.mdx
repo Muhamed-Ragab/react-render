@@ -1,0 +1,83 @@
+---
+title: How It Works
+description: Architecture overview of the compiler layer vs. runtime layer and the before/after transformation pipeline.
+---
+
+React Render Layer cleanly separates **compilation** from **runtime execution**.
+
+## Compiler Layer (`@render-layer/kernel` + `@render-layer/rules` + `@render-layer/unplugin`)
+
+The compiler analyzes TypeScript source files and applies configured transformations:
+
+- TypeScript semantic analysis (`ProjectManager` + snapshot leases)
+- Branded-value JSX child detection and rewriting
+- Compile-time dependency injection (`inject()` → `useInject()`)
+- Custom rule matching with self-recursion guards (`isSelfImportTarget`)
+- Import management (`ImportManager`) and minimal source-mapped edits (`applyPatches`)
+- Rule validation and structured diagnostics
+
+## Runtime Layer (`@render-layer/core` + `@render-layer/di` + `@render-layer/react`)
+
+The runtime executes the lightweight output emitted by the compiler:
+
+- Branded-value renderer lookup (`RenderProvider`, `AutoRender`, `SafeTime`)
+- Dependency injection container (`createContainer`, `DIContainer`)
+- React context hooks (`DIProvider`, `useInject`)
+- Deterministic lifetime and disposal tracking (`DisposalRegistry`)
+
+## Before & After Example
+
+### Source
+
+```tsx
+import { raw, type Branded } from "@render-layer/core";
+import { inject } from "@render-layer/di";
+
+export function OrderCard({
+  total,
+  payments = inject(PaymentServiceToken),
+  analytics = inject<AnalyticsService>(),
+}: {
+  total: Branded<number, "Currency">;
+  payments?: PaymentService;
+  analytics?: AnalyticsService;
+}) {
+  return (
+    <section>
+      <p>Total: {total}</p>
+      <p>Raw: {raw(total)}</p>
+      <button onClick={() => payments.charge(raw(total))}>Pay Now</button>
+    </section>
+  );
+}
+```
+
+### Compiled Output
+
+```tsx
+import { raw } from "@render-layer/core";
+import {
+  useInject as __rl_useInject,
+  AutoRender as __rl_AutoRender,
+} from "@render-layer/react";
+import { AppButton as __rl_AppButton } from "./AppButton.js";
+import { tokenOf as __rl_tokenOf } from "@render-layer/di";
+
+export function OrderCard({
+  total,
+  payments = __rl_useInject(PaymentServiceToken),
+  analytics = __rl_useInject(__rl_tokenOf<AnalyticsService>()),
+}) {
+  return (
+    <section>
+      <p>
+        Total: <__rl_AutoRender brand="Currency" value={total} />
+      </p>
+      <p>Raw: {raw(total)}</p>
+      <__rl_AppButton onClick={() => payments.charge(raw(total))}>
+        Pay Now
+      </__rl_AppButton>
+    </section>
+  );
+}
+```

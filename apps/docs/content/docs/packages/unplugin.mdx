@@ -1,0 +1,29 @@
+---
+title: "@render-layer/unplugin"
+description: Build-tool adapters for Vite, Rollup, Webpack, Rspack, and esbuild plus RenderLayerPluginOptions.
+---
+
+`@render-layer/unplugin` wraps `@render-layer/kernel` with `unplugin` (`enforce: "pre"`) so the same compiler pipeline works across all major bundlers.
+
+## Subpath Exports
+
+| Import Path | Export |
+| --- | --- |
+| `@render-layer/unplugin` | `renderLayerUnplugin`, `RenderLayerPluginOptions`, and all adapter functions |
+| `@render-layer/unplugin/vite` | `viteRenderLayer` |
+| `@render-layer/unplugin/rollup` | `rollupRenderLayer` |
+| `@render-layer/unplugin/webpack` | `webpackRenderLayer` |
+| `@render-layer/unplugin/rspack` | `rspackRenderLayer` |
+| `@render-layer/unplugin/esbuild` | `esbuildRenderLayer` |
+
+## `RenderLayerPluginOptions`
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `tsconfig` | `string` | auto-discovered | Explicit path to `tsconfig.json`. |
+| `brandedRender` | `boolean` | `true` | Enable branded JSX child auto-rendering. |
+| `propDI` | `boolean` | `true` | Enable compile-time prop DI (`inject()`, `tokenOf()`). |
+| `rules` | `boolean` | `true` when rules exist | Enable custom rules engine. |
+| `compilerConfig` | `CompilerConfig` | `{}` | Custom compiler config including rules and diagnostics. |
+| `sourceMap` | `boolean` | `true` | Emit source maps via `magic-string`. |
+| `onDiagnostic` | `(diagnostic, formatted) => void` | logs warning/error | Optional diagnostic handler callback. |
