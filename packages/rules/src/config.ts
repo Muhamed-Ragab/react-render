@@ -19,6 +19,11 @@ export type RuleAction =
       from: string;
     }
   | {
+      kind: "replaceJsxTag";
+      component: string;
+      from: string;
+    }
+  | {
       kind: "wrapCallResult";
       callee: string;
       from: string;

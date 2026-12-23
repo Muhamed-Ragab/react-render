@@ -19,8 +19,8 @@
     "@render-layer/unplugin": "workspace:*",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
-    "@vitejs/plugin-react": "^4.5.0",
+    "@vitejs/plugin-react": "^6.4.0",
     "typescript": "7.1.2",
-    "vite": "^6.3.5"
+    "vite": "^8.4.5"
   }
 }

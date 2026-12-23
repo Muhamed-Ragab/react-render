@@ -13,7 +13,13 @@ export type Branded<T, K extends BrandName> = T & {
 };
 
 export type Unbrand<T> = T extends { readonly [renderBrand]: BrandName }
-  ? Omit<T, typeof renderBrand>
+  ? T extends string
+    ? string
+    : T extends number
+      ? number
+      : T extends boolean
+        ? boolean
+        : Omit<T, typeof renderBrand>
   : T;
 
 /**
