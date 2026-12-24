@@ -6,14 +6,20 @@ export interface DisposableInstance {
   [Symbol.asyncDispose]?: () => Promise<void>;
 }
 
+/**
+ * Tracks disposal callbacks and disposable instances for a DI container scope,
+ * executing them in LIFO order when disposed.
+ */
 export class DisposalRegistry {
   private readonly callbacks: DisposableCallback[] = [];
   private disposed = false;
 
+  /** Whether this registry has already been disposed. */
   get isDisposed(): boolean {
     return this.disposed;
   }
 
+  /** Registers a cleanup callback to invoke on disposal. Throws if already disposed. */
   register(callback: DisposableCallback): void {
     if (this.disposed) {
       throw new Error("Cannot register disposer on an already-disposed registry.");
@@ -21,6 +27,7 @@ export class DisposalRegistry {
     this.callbacks.push(callback);
   }
 
+  /** Registers an object's `Symbol.asyncDispose`, `Symbol.dispose`, or `dispose` method if present. */
   trackInstance(instance: unknown): void {
     if (typeof instance !== "object" || instance === null) return;
     const candidate = instance as DisposableInstance;
@@ -33,6 +40,7 @@ export class DisposalRegistry {
     }
   }
 
+  /** Asynchronously runs all registered disposers in reverse order, rethrowing any collected errors. */
   async disposeAll(): Promise<void> {
     if (this.disposed) return;
     this.disposed = true;
@@ -53,6 +61,7 @@ export class DisposalRegistry {
     }
   }
 
+  /** Synchronously runs all registered disposers in reverse order, swallowing returned promise rejections. */
   disposeSync(): void {
     if (this.disposed) return;
     this.disposed = true;

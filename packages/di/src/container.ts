@@ -37,6 +37,10 @@ interface StoredBinding {
   readonly scope: ServiceScope;
 }
 
+/**
+ * Hierarchical dependency injection container supporting singleton, scoped,
+ * and transient lifetimes with deterministic disposal.
+ */
 export class DIContainer implements Disposable, AsyncDisposable {
   readonly name: string | undefined;
   readonly parent: DIContainer | undefined;
@@ -45,8 +49,8 @@ export class DIContainer implements Disposable, AsyncDisposable {
   private readonly bindings = new Map<string, StoredBinding>();
   private readonly instances = new Map<string, unknown>();
   private readonly disposals = new DisposalRegistry();
-  private readonly resolvingStack: string[] = [];
 
+  /** Creates a new root or child DI container with optional parent inheritance. */
   constructor(options?: DIContainerOptions) {
     this.name = options?.name;
     this.parent = options?.parent;
@@ -54,10 +58,12 @@ export class DIContainer implements Disposable, AsyncDisposable {
       options?.transientInRender ?? options?.parent?.transientInRender ?? "warn";
   }
 
+  /** Whether this container has been disposed. */
   get isDisposed(): boolean {
     return this.disposals.isDisposed;
   }
 
+  /** Registers or replaces a binding for `token` and clears any cached instance. */
   bind<T>(token: InjectionToken<T>, binding: ServiceBinding<T>): this {
     this.assertAlive();
     const defaultScope: ServiceScope = "useValue" in binding ? "singleton" : "singleton";
@@ -71,11 +77,13 @@ export class DIContainer implements Disposable, AsyncDisposable {
     return this;
   }
 
+  /** Returns whether `token` is bound in this container or any ancestor. */
   has(token: InjectionToken<unknown>): boolean {
     if (this.bindings.has(token.id)) return true;
     return this.parent ? this.parent.has(token) : false;
   }
 
+  /** Creates a child container inheriting bindings and policies from this container. */
   createScope(name?: string): DIContainer {
     this.assertAlive();
     return new DIContainer({
@@ -85,11 +93,13 @@ export class DIContainer implements Disposable, AsyncDisposable {
     });
   }
 
+  /** Registers a cleanup callback to run when this container is disposed. */
   onDispose(callback: () => void | Promise<void>): void {
     this.assertAlive();
     this.disposals.register(callback);
   }
 
+  /** Resolves the instance bound to `token`, searching ancestor containers if needed. */
   resolve<T>(token: InjectionToken<T>, contextName?: string): T {
     return this.internalResolve(token, contextName ?? this.name, []);
   }
@@ -125,32 +135,38 @@ export class DIContainer implements Disposable, AsyncDisposable {
     return this.resolve(token, options?.providerName ?? this.name);
   }
 
+  /** Asynchronously clears cached instances and runs all registered disposers. */
   async dispose(): Promise<void> {
     this.instances.clear();
     await this.disposals.disposeAll();
   }
 
+  /** Synchronously clears cached instances and runs all registered disposers. */
   [Symbol.dispose](): void {
     this.instances.clear();
     this.disposals.disposeSync();
   }
 
+  /** Asynchronously disposes the container via the `AsyncDisposable` protocol. */
   async [Symbol.asyncDispose](): Promise<void> {
     await this.dispose();
   }
 
+  /** Throws `DisposedContainerError` if this container has already been disposed. */
   private assertAlive(): void {
     if (this.disposals.isDisposed) {
       throw new DisposedContainerError(this.name);
     }
   }
 
+  /** Walks the container hierarchy to locate the binding and its owning container. */
   private findBinding(tokenId: string): { owner: DIContainer; stored: StoredBinding } | undefined {
     const local = this.bindings.get(tokenId);
     if (local) return { owner: this, stored: local };
     return this.parent?.findBinding(tokenId);
   }
 
+  /** Resolves a token while tracking the dependency stack to detect circular references. */
   private internalResolve<T>(
     token: InjectionToken<T>,
     providerName: string | undefined,
@@ -196,13 +212,13 @@ export class DIContainer implements Disposable, AsyncDisposable {
     return instance as T;
   }
 
+  /** Wraps this container in a proxy that forwards factory `resolve()` calls with the current stack. */
   private createTrackingProxy(stack: string[], providerName: string | undefined): DIContainer {
-    const self = this;
     return new Proxy(this, {
-      get(target, prop, receiver) {
+      get: (target, prop, receiver) => {
         if (prop === "resolve") {
           return <T>(depToken: InjectionToken<T>) =>
-            self.internalResolve(depToken, providerName, stack);
+            this.internalResolve(depToken, providerName, stack);
         }
         return Reflect.get(target, prop, receiver);
       },

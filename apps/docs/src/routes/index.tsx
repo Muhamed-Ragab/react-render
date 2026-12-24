@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { HomeLayout } from "fumadocs-ui/layouts/home";
+import { BrandMark } from "@/components/logo";
 import { baseOptions } from "@/lib/layout.shared";
 import { createSeoMeta, siteConfig } from "@/lib/site";
 
@@ -85,6 +86,7 @@ function Home() {
     <HomeLayout {...baseOptions()}>
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-16 px-6 py-16 md:py-24">
         <section className="mx-auto flex max-w-3xl flex-col items-center text-center gap-6">
+          <BrandMark className="h-16 w-auto" />
           <span className="rounded-full border px-3 py-1 text-xs font-medium text-fd-muted-foreground">
             TypeScript 7.1 &middot; React 19 &middot; unplugin
           </span>

@@ -4,24 +4,56 @@
       <stop stop-color="#09090b" />
       <stop offset="1" stop-color="#0f172a" />
     </linearGradient>
-    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(960 120) rotate(135) scale(520 380)">
-      <stop stop-color="#38bdf8" stop-opacity="0.28" />
-      <stop offset="1" stop-color="#38bdf8" stop-opacity="0" />
+    <linearGradient id="brand" x1="270" y1="250" x2="900" y2="760" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#19D7E8" />
+      <stop offset=".48" stop-color="#1677F9" />
+      <stop offset="1" stop-color="#963BFA" />
+    </linearGradient>
+    <linearGradient id="motion" x1="250" y1="480" x2="700" y2="480" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#19D7E8" />
+      <stop offset=".55" stop-color="#1677F9" />
+      <stop offset="1" stop-color="#963BFA" />
+    </linearGradient>
+    <radialGradient id="glowCyan" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(960 140) rotate(135) scale(520 380)">
+      <stop stop-color="#19D7E8" stop-opacity="0.22" />
+      <stop offset="1" stop-color="#19D7E8" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glowPurple" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1040 520) rotate(135) scale(460 320)">
+      <stop stop-color="#963BFA" stop-opacity="0.18" />
+      <stop offset="1" stop-color="#963BFA" stop-opacity="0" />
     </radialGradient>
   </defs>
   <rect width="1200" height="630" fill="url(#bg)" />
-  <rect width="1200" height="630" fill="url(#glow)" />
+  <rect width="1200" height="630" fill="url(#glowCyan)" />
+  <rect width="1200" height="630" fill="url(#glowPurple)" />
   <rect x="72" y="72" width="1056" height="486" rx="24" stroke="#1e293b" stroke-width="2" />
-  <rect x="112" y="116" width="56" height="56" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
-  <path d="M128 130h12c6.627 0 12 4.477 12 10s-5.373 10-12 10h-4l10 8h-8l-10-8v-20Z" fill="#38bdf8" />
-  <rect x="128" y="130" width="6.5" height="24" rx="1.5" fill="#f8fafc" />
-  <text x="190" y="153" fill="#94a3b8" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="24" font-weight="600">@render-layer</text>
+
+  <!-- Brand monogram mark -->
+  <g transform="translate(106 106) scale(0.095)">
+    <path d="M235 390H505" stroke="url(#motion)" stroke-width="48" stroke-linecap="round" />
+    <path d="M285 485H430" stroke="url(#motion)" stroke-width="48" stroke-linecap="round" />
+    <path d="M245 580H390" stroke="#963BFA" stroke-width="48" stroke-linecap="round" />
+    <path
+      d="M520 300H760C855 300 920 365 920 455C920 525 877 578 810 598L930 735H790L675 605H610L545 735H410L540 515H750C785 515 810 490 810 455C810 420 785 395 750 395H455L520 300Z"
+      fill="url(#brand)"
+    />
+    <path d="M490 485H690" stroke="#09090b" stroke-width="34" stroke-linecap="round" />
+    <path
+      d="M650 435L710 485L650 535"
+      stroke="#09090b"
+      stroke-width="34"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </g>
+
+  <text x="206" y="164" fill="#94a3b8" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="24" font-weight="600">@render-layer</text>
   <text x="112" y="295" fill="#f8fafc" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="76" font-weight="700" letter-spacing="-0.03em">React Render Layer</text>
   <text x="112" y="362" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="32" font-weight="400">TypeScript-aware compile-time JSX transformations,</text>
   <text x="112" y="406" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="32" font-weight="400">branded-value auto-rendering, and dependency injection.</text>
   <g transform="translate(112 468)">
     <rect width="205" height="44" rx="22" fill="#1e293b" />
-    <text x="24" y="28" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="20">TypeScript 7.1</text>
+    <text x="24" y="28" fill="#19D7E8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="20">TypeScript 7.1</text>
     <rect x="225" width="145" height="44" rx="22" fill="#1e293b" />
     <text x="252" y="28" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, monospace" font-size="20">React 19</text>
     <rect x="390" width="160" height="44" rx="22" fill="#1e293b" />

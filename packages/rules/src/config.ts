@@ -1,3 +1,5 @@
+import type { JsxTagName } from "./jsx-tags.js";
+
 export type RuleAction =
   | {
       kind: "replaceJsxChild";
@@ -36,8 +38,8 @@ export interface RuleMatcher {
   fromPackage?: string;
   /** Optional branded type name to match in JSX child position */
   brand?: string;
-  /** Optional JSX element tag name to match */
-  jsxTag?: string;
+  /** Optional JSX element tag name to match (autocompletes HTML/SVG tags and allows custom components) */
+  jsxTag?: JsxTagName;
   /** Optional function call name to match */
   callName?: string;
 }

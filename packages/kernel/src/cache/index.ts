@@ -16,6 +16,7 @@ export class ReverseDependencyGraph {
   /** consumer -> set of dependencies */
   private readonly consumerToDeps = new Map<string, Set<string>>();
 
+  /** Replaces the recorded dependency edges for `consumer`, pruning stale reverse links. */
   setDependencies(consumer: string, deps: Iterable<string>): void {
     const prevDeps = this.consumerToDeps.get(consumer);
     if (prevDeps) {
@@ -49,6 +50,7 @@ export class ReverseDependencyGraph {
     }
   }
 
+  /** Removes `consumer` and all of its outgoing dependency edges from the graph. */
   removeConsumer(consumer: string): void {
     this.setDependencies(consumer, []);
   }
@@ -73,6 +75,7 @@ export class ReverseDependencyGraph {
     return visited;
   }
 
+  /** Removes all forward and reverse dependency edges from the graph. */
   clear(): void {
     this.depToConsumers.clear();
     this.consumerToDeps.clear();
