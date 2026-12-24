@@ -22,7 +22,7 @@
     "docs:build": "bun run --cwd apps/docs build",
     "clean": "turbo run clean && rm -rf node_modules",
     "prepare": "husky",
-    "release:publish": "bun run build && bun publish --access public --workspaces"
+    "release:publish": "bun run build && bun publish --access public --recursive"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.0",
