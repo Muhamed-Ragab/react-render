@@ -61,14 +61,17 @@ export class ProjectManager implements AsyncDisposable {
   private readonly creatingProjects = new Map<string, Promise<ProjectContext>>();
   private closed = false;
 
+  /** Creates a `ProjectManager`, optionally reusing an existing TypeScript `API` client. */
   constructor(options?: { api?: API }) {
     this.api = options?.api ?? new API();
   }
 
+  /** Returns the underlying TypeScript 7.1 `API` client instance. */
   getApi(): API {
     return this.api;
   }
 
+  /** Returns the existing `ProjectContext` for `configPath`, or initializes one single-flight. */
   async getOrCreateProject(configPath: string): Promise<ProjectContext> {
     if (this.closed) {
       throw new Error("ProjectManager has been closed.");
@@ -89,6 +92,7 @@ export class ProjectManager implements AsyncDisposable {
     return ctx;
   }
 
+  /** Parses the `tsconfig` and creates the initial TypeScript 7.1 snapshot and program. */
   private async createProjectContext(configPath: string): Promise<ProjectContext> {
     const parsed = await this.api.parseConfigFile(configPath);
     const projectRoot = path.dirname(configPath).replace(/\\/g, "/");
@@ -132,6 +136,7 @@ export class ProjectManager implements AsyncDisposable {
     };
   }
 
+  /** Queues a file change, creation, or deletion notification and invalidates its transform cache. */
   queueNotification(ctx: ProjectContext, notification: FileNotification): void {
     const normalized = normalizePosixPath(notification.filePath);
     ctx.pendingNotifications.set(normalized, {
@@ -141,6 +146,7 @@ export class ProjectManager implements AsyncDisposable {
     ctx.transformCache.delete(normalized);
   }
 
+  /** Queues an in-memory source overlay for `filePath` and invalidates its transform cache. */
   queueOverlay(ctx: ProjectContext, filePath: string, content: string): void {
     const normalized = normalizePosixPath(filePath);
     ctx.pendingOverlays.set(normalized, content);
@@ -191,6 +197,7 @@ export class ProjectManager implements AsyncDisposable {
     return { lease, sourceFile, overlaid: true };
   }
 
+  /** Flushes all queued notifications and overlays into a single coalesced `snapshot.update()`. */
   private async flushPendingUpdates(ctx: ProjectContext): Promise<InternalLease> {
     if (ctx.inFlightUpdate) {
       const updated = await ctx.inFlightUpdate;
@@ -282,6 +289,7 @@ export class ProjectManager implements AsyncDisposable {
     return updatePromise;
   }
 
+  /** Increments the lease ref-count and returns a handle whose `release()` disposes stale snapshots. */
   private wrapLease(ctx: ProjectContext, internal: InternalLease): SnapshotLease {
     internal.refCount++;
     let released = false;
@@ -315,6 +323,7 @@ export class ProjectManager implements AsyncDisposable {
     return ctx.reverseDependencies.getAffected(normalizePosixPath(filePath));
   }
 
+  /** Disposes all active project snapshots, clears caches, and closes the TypeScript API client. */
   async close(): Promise<void> {
     if (this.closed) return;
     this.closed = true;
@@ -333,6 +342,7 @@ export class ProjectManager implements AsyncDisposable {
     await this.api.close().catch(() => {});
   }
 
+  /** Asynchronously closes the manager via the `AsyncDisposable` protocol. */
   async [Symbol.asyncDispose](): Promise<void> {
     await this.close();
   }

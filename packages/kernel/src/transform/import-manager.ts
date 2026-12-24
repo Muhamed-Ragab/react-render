@@ -108,6 +108,7 @@ export class ImportManager {
   private readonly requested = new Map<string, ManagedImport>();
   private readonly insertAt: number;
 
+  /** Creates an `ImportManager` seeded with identifiers already present in the file. */
   constructor(source: string, existingIdentifiers: Iterable<string> = []) {
     this.usedNames = new Set(existingIdentifiers);
     this.insertAt = findDirectivePrologueEnd(source);
@@ -142,10 +143,12 @@ export class ImportManager {
     return candidate;
   }
 
+  /** Returns the character offset where generated import statements will be inserted. */
   getInsertOffset(): number {
     return this.insertAt;
   }
 
+  /** Serializes all requested imports into a single grouped `insert-before` source patch. */
   toPatches(): SourcePatch[] {
     if (this.requested.size === 0) return [];
 
