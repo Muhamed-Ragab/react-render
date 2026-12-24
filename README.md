@@ -1,3 +1,11 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./apps/docs/public/logo-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./apps/docs/public/logo.svg" />
+    <img alt="React Render Layer" src="./apps/docs/public/logo.svg" width="260" />
+  </picture>
+</p>
+
 # React Render Layer
 
 > **A TypeScript-aware React Compiler for configurable compile-time transformations.**

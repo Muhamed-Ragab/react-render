@@ -18,8 +18,11 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:boundaries": "vitest run tests/integration/package-boundaries.test.ts",
+    "docs": "bun run --cwd apps/docs dev",
     "docs:dev": "bun run --cwd apps/docs dev",
     "docs:build": "bun run --cwd apps/docs build",
+    "docs:start": "bun run --cwd apps/docs start",
+    "docs:preview": "bun run --cwd apps/docs preview",
     "clean": "turbo run clean && rm -rf node_modules",
     "prepare": "husky",
     "release:publish": "bun run build && bun publish --access public --recursive"
