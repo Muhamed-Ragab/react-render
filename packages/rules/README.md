@@ -1,18 +1,43 @@
 # `@render-layer/rules`
 
-Typed compiler rule definitions and configuration validation for React Render Layer.
+Typed compiler rule definitions and validation for React Render Layer custom AST transforms.
 
-## Key Exports
+## Install
 
-- **`defineCompilerConfig()`** — validates and returns a typed `CompilerConfig`.
-- **`validateRuleConfig()`** — checks for empty/duplicate rule IDs, stateful regex flags (`g`/`y`) on `files`, and missing matcher fields.
-- **`CompilerRule`, `RuleMatcher`, `RuleAction`** — types for defining transform rules.
-- **`HtmlTagName`, `SvgTagName`, `JsxIntrinsicTag`, `JsxTagName`** — dynamic JSX tag name types derived from TypeScript's `HTMLElementTagNameMap` and `SVGElementTagNameMap`, plus `(string & {})` for custom React component names.
+```bash
+bun add -D @render-layer/rules
+```
+
+## Usage
+
+```ts
+import { defineCompilerConfig } from "@render-layer/rules";
+
+export const compilerConfig = defineCompilerConfig({
+  rules: [
+    {
+      id: "replace-button",
+      files: /src\/components\/.+\.tsx$/,
+      match: { jsxTag: "button" },
+      action: {
+        kind: "replaceJsxTag",
+        component: "AppButton",
+        from: "./AppButton.js",
+      },
+    },
+  ],
+});
+```
 
 ## Supported Rule Actions
 
-- `replaceJsxTag` — replace a JSX tag with a custom component.
-- `wrapJsxComponent` — wrap a JSX element with another component.
-- `replaceJsxChild` — replace a matched `{expr}` child with a component.
-- `wrapExpression` — wrap a matched `{expr}` child in a function call.
-- `wrapCallResult` — wrap a matched function call expression.
+- `replaceJsxTag` — replace a JSX tag name in place (with automatic self-file recursion protection)
+- `wrapJsxComponent` — wrap matched JSX elements in a component boundary (with automatic self-file recursion protection)
+- `replaceJsxChild` — replace a matched JSX child expression with a component
+- `wrapExpression` — wrap a matched JSX expression in a helper call
+- `wrapCallResult` — wrap a matched function call result
+
+## Docs
+
+See the main repository for full documentation and examples:
+https://github.com/Muhamed-Ragab/react-render

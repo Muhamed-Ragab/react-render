@@ -1,25 +1,45 @@
 # `@render-layer/react`
 
-React runtime components and hooks for React Render Layer.
+React 19 runtime providers, components, and hooks for branded-value auto-rendering and dependency injection.
 
-## Key Exports
+## Install
 
-- **`RenderProvider`** — registers renderers for branded TypeScript types across the React component tree.
-- **`AutoRender`** — runtime target component emitted by `@render-layer/kernel`'s `branded-render` pass (`@render-layer/react/render`).
-- **`SafeTime`** — hydration-safe date/time rendering component.
-- **`DIProvider` / `useInject()`** — React context provider and hook for resolving dependencies from a `DIContainer`.
+```bash
+bun add @render-layer/core @render-layer/di @render-layer/react
+```
 
 ## Usage
 
 ```tsx
-import { RenderProvider, SafeTime } from "@render-layer/react";
+import { createContainer } from "@render-layer/di";
+import { DIProvider, RenderProvider, SafeTime } from "@render-layer/react";
 
-<RenderProvider
-  renderers={{
-    Currency: (value) => <strong>${value.toFixed(2)}</strong>,
-    ISODate: (value) => <SafeTime value={value} timeZone="UTC" />,
-  }}
->
-  <App />
-</RenderProvider>;
+const container = createContainer({ name: "app-root" });
+
+export function App({ children }: { children: React.ReactNode }) {
+  return (
+    <DIProvider container={container} name="AppRoot">
+      <RenderProvider
+        renderers={{
+          Currency: (value) => <strong>${value.toFixed(2)}</strong>,
+          Percentage: (value) => <span>{(value * 100).toFixed(1)}%</span>,
+          ISODate: (value) => <SafeTime value={value} timeZone="UTC" />,
+        }}
+      >
+        {children}
+      </RenderProvider>
+    </DIProvider>
+  );
+}
 ```
+
+## Exports
+
+- `@render-layer/react` — `RenderProvider`, `AutoRender`, `SafeTime`, `DIProvider`, `useInject`, `useDIContainerOptional`
+- `@render-layer/react/render`
+- `@render-layer/react/di`
+
+## Docs
+
+See the main repository for full documentation and examples:
+https://github.com/Muhamed-Ragab/react-render

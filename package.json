@@ -1,6 +1,6 @@
 {
   "name": "react-render-layer-monorepo",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "private": true,
   "workspaces": [
     "packages/*",
@@ -10,6 +10,7 @@
   "type": "module",
   "scripts": {
     "build": "turbo run build",
+    "build:bun": "bun scripts/build.ts",
     "typecheck": "turbo run typecheck",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",

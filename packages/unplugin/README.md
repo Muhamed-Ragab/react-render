@@ -1,16 +1,16 @@
 # `@render-layer/unplugin`
 
-Bundler plugin adapters wrapping `@render-layer/kernel` via `unplugin`.
+Bundler adapters for React Render Layer supporting **Vite**, **Rollup**, **Webpack**, **Rspack**, and **esbuild**.
 
-## Supported Bundlers
+## Install
 
-- **Vite:** `import { viteRenderLayer } from "@render-layer/unplugin/vite";`
-- **Rollup:** `import { rollupRenderLayer } from "@render-layer/unplugin/rollup";`
-- **Webpack:** `import { webpackRenderLayer } from "@render-layer/unplugin/webpack";`
-- **Rspack:** `import { rspackRenderLayer } from "@render-layer/unplugin/rspack";`
-- **esbuild:** `import { esbuildRenderLayer } from "@render-layer/unplugin/esbuild";`
+```bash
+bun add -D @render-layer/unplugin
+```
 
-## Vite Example
+## Vite
+
+Register `viteRenderLayer` **before** `@vitejs/plugin-react`:
 
 ```ts
 import { defineConfig } from "vite";
@@ -24,7 +24,7 @@ export default defineConfig({
       compilerConfig: {
         rules: [
           {
-            id: "replace-button-with-app-button",
+            id: "replace-button",
             files: /src\/components\/.+\.tsx$/,
             match: { jsxTag: "button" },
             action: {
@@ -40,3 +40,16 @@ export default defineConfig({
   ],
 });
 ```
+
+## Exports
+
+- `@render-layer/unplugin/vite`
+- `@render-layer/unplugin/rollup`
+- `@render-layer/unplugin/webpack`
+- `@render-layer/unplugin/rspack`
+- `@render-layer/unplugin/esbuild`
+
+## Docs
+
+See the main repository for full documentation and examples:
+https://github.com/Muhamed-Ragab/react-render

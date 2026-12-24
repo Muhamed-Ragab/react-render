@@ -1,22 +1,44 @@
 # `@render-layer/di`
 
-Hierarchical dependency injection container with deterministic disposal and compile-time macro stubs.
+Lightweight dependency injection container with `singleton`, `scoped`, and `transient` lifetimes, disposal, cycle diagnostics, and compile-time `inject()` / `tokenOf()` macro stubs.
 
-## Key Exports
+## Install
 
-- **`DIContainer` / `createContainer()`** — supports `singleton`, `scoped`, and `transient` lifetimes, parent/child scopes (`createScope()`), circular dependency detection, and `Disposable` / `AsyncDisposable` cleanup.
-- **`DisposalRegistry`** — tracks cleanup callbacks and disposable instances, running them in LIFO order on disposal.
-- **`inject()` / `tokenOf()`** — compile-time macro stubs rewritten by `@render-layer/kernel` during build. Calling them uncompiled throws `UncompiledMacroError`.
-- **`resolveFromOptionalContainer()`** — runtime helper emitted by the compiler to resolve tokens safely from React context.
-- **Error classes** — `DIError`, `MissingProviderError`, `MissingBindingError`, `CircularDependencyError`, `DisposedContainerError`, `UncompiledMacroError`.
+```bash
+bun add @render-layer/core @render-layer/di
+```
 
 ## Usage
 
 ```ts
-import { createContainer } from "@render-layer/di";
+import { createToken } from "@render-layer/core";
+import { createContainer, inject, tokenOf } from "@render-layer/di";
 
-const container = createContainer({ name: "app" });
-container.bind(PaymentServiceToken, { useClass: StripePaymentService, scope: "singleton" });
+interface PaymentService {
+  charge(amount: number): void;
+}
+const PaymentServiceToken = createToken<PaymentService>("PaymentService");
 
-const payments = container.resolve(PaymentServiceToken);
+const container = createContainer({ name: "app-root" });
+container.bind<PaymentService>(PaymentServiceToken, {
+  useValue: { charge: (amount) => console.log(`Charged $${amount}`) },
+});
+
+// With @render-layer/unplugin, default props are compiled to useInject():
+function CheckoutButton({ payments = inject(PaymentServiceToken) }: { payments?: PaymentService }) {
+  return <button onClick={() => payments.charge(49.99)}>Pay</button>;
+}
 ```
+
+## Exports
+
+- `@render-layer/di` — `createContainer`, `DIContainer`, `inject`, `tokenOf`, errors, lifecycle helpers
+- `@render-layer/di/container`
+- `@render-layer/di/errors`
+- `@render-layer/di/macros`
+- `@render-layer/di/lifecycle`
+
+## Docs
+
+See the main repository for full documentation and examples:
+https://github.com/Muhamed-Ragab/react-render
